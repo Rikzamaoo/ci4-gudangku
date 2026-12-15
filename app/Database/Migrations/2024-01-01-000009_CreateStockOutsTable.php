@@ -9,8 +9,12 @@ class CreateStockOutsTable extends Migration
         $this->forge->addField([
             'id'                 => ['type'=>'INT','constraint'=>11,'unsigned'=>true,'auto_increment'=>true],
             'transaction_number' => ['type'=>'VARCHAR','constraint'=>30],
+<<<<<<< Updated upstream
             'type'               => ['type'=>'ENUM','constraint'=>"'dispatch','reversal'",'default'=>'dispatch'],
             'destination'        => ['type'=>'VARCHAR','constraint'=>150,'null'=>true],
+=======
+            'destination'        => ['type'=>'VARCHAR','constraint'=>150],
+>>>>>>> Stashed changes
             'transaction_date'   => ['type'=>'DATE'],
             'notes'              => ['type'=>'TEXT','null'=>true],
             'user_id'            => ['type'=>'INT','constraint'=>11,'unsigned'=>true],
@@ -26,4 +30,8 @@ class CreateStockOutsTable extends Migration
         $this->forge->createTable('stock_outs');
     }
     public function down() { $this->forge->dropTable('stock_outs'); }
+<<<<<<< Updated upstream
 }
+=======
+}
+>>>>>>> Stashed changes

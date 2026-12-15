@@ -1,0 +1,122 @@
+<?php
+namespace App\Controllers;
+use App\Models\ProductModel;
+use App\Models\CategoryModel;
+use App\Models\UnitModel;
+
+class Products extends BaseController
+{
+    protected $productModel;
+    protected $categoryModel;
+    protected $unitModel;
+
+    public function __construct()
+    {
+        $this->productModel = new ProductModel();
+        $this->categoryModel = new CategoryModel();
+        $this->unitModel = new UnitModel();
+    }
+
+    public function index()
+    {
+        $keyword = $this->request->getGet('search');
+        $category_id = $this->request->getGet('category');
+
+        $data = [
+            'title'           => 'Data Produk',
+            'products'        => $this->productModel->getProductsWithRelations($keyword, $category_id),
+            'pager'           => $this->productModel->pager,
+            'categories'      => $this->categoryModel->where('is_active', 1)->findAll(),
+            'search'          => $keyword,
+            'category_filter' => $category_id
+        ];
+        return view('products/index', $data);
+    }
+
+    public function new()
+    {
+        return view('products/form', [
+            'title'      => 'Tambah Produk',
+            'categories' => $this->categoryModel->where('is_active', 1)->findAll(),
+            'units'      => $this->unitModel->where('is_active', 1)->findAll()
+        ]);
+    }
+
+    public function create()
+    {
+        $rules = [
+            'code'        => 'required|is_unique[products.code]',
+            'name'        => 'required',
+            'category_id' => 'required|numeric',
+            'unit_id'     => 'required|numeric'
+        ];
+
+        if (!$this->validate($rules)) {
+            return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
+        }
+
+        $this->productModel->save([
+            'code'           => $this->request->getPost('code'),
+            'name'           => $this->request->getPost('name'),
+            'category_id'    => $this->request->getPost('category_id'),
+            'unit_id'        => $this->request->getPost('unit_id'),
+            'purchase_price' => $this->request->getPost('purchase_price') ?: 0,
+            'stock_minimum'  => $this->request->getPost('stock_minimum') ?: 0,
+            'description'    => $this->request->getPost('description'),
+            'stock'          => 0, // Stok awal 0, akan bertambah lewat transaksi
+            'is_active'      => $this->request->getPost('is_active') ? 1 : 0,
+        ]);
+
+        return redirect()->to('/products')->with('success', 'Produk berhasil ditambahkan.');
+    }
+
+    public function edit($id)
+    {
+        $data = [
+            'title'      => 'Edit Produk',
+            'product'    => $this->productModel->find($id),
+            'categories' => $this->categoryModel->where('is_active', 1)->findAll(),
+            'units'      => $this->unitModel->where('is_active', 1)->findAll()
+        ];
+
+        if (!$data['product']) {
+            return redirect()->to('/products')->with('error', 'Data produk tidak ditemukan.');
+        }
+
+        return view('products/form', $data);
+    }
+
+    public function update($id)
+    {
+        $rules = [
+            'code' => "required|is_unique[products.code,id,{$id}]",
+            'name' => 'required',
+        ];
+
+        if (!$this->validate($rules)) {
+            return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
+        }
+
+        // Jangan update stok dari sini (stok hanya berubah via transaksi)
+        $this->productModel->update($id, [
+            'code'           => $this->request->getPost('code'),
+            'name'           => $this->request->getPost('name'),
+            'category_id'    => $this->request->getPost('category_id'),
+            'unit_id'        => $this->request->getPost('unit_id'),
+            'purchase_price' => $this->request->getPost('purchase_price') ?: 0,
+            'stock_minimum'  => $this->request->getPost('stock_minimum') ?: 0,
+            'description'    => $this->request->getPost('description'),
+            'is_active'      => $this->request->getPost('is_active') ? 1 : 0,
+        ]);
+
+        return redirect()->to('/products')->with('success', 'Produk berhasil diperbarui.');
+    }
+
+    public function delete($id)
+    {
+        // Catatan: Jika produk sudah ada transaksi, seharusnya dinonaktifkan (is_active=0), bukan dihapus.
+        // Untuk saat ini kita gunakan soft delete bawaan CI4.
+        $this->productModel->delete($id);
+        return redirect()->to('/products')->with('success', 'Produk berhasil dihapus.');
+    }
+}

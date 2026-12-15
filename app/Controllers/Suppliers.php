@@ -1,0 +1,104 @@
+<?php
+namespace App\Controllers;
+use App\Models\SupplierModel;
+
+class Suppliers extends BaseController
+{
+    protected $supplierModel;
+
+    public function __construct()
+    {
+        $this->supplierModel = new SupplierModel();
+    }
+
+    public function index()
+    {
+        $keyword = $this->request->getGet('search');
+        $builder = $this->supplierModel;
+
+        if ($keyword) {
+            $builder->groupStart()
+                    ->like('name', $keyword)
+                    ->orLike('code', $keyword)
+                    ->groupEnd();
+        }
+
+        $data = [
+            'title'     => 'Data Supplier',
+            'suppliers' => $builder->paginate(10, 'default'),
+            'pager'     => $this->supplierModel->pager,
+            'search'    => $keyword
+        ];
+        return view('suppliers/index', $data);
+    }
+
+    public function new()
+    {
+        return view('suppliers/form', ['title' => 'Tambah Supplier']);
+    }
+
+    public function create()
+    {
+        $rules = [
+            'code' => 'required|is_unique[suppliers.code]',
+            'name' => 'required'
+        ];
+
+        if (!$this->validate($rules)) {
+            return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
+        }
+
+        $this->supplierModel->save([
+            'code'         => $this->request->getPost('code'),
+            'name'         => $this->request->getPost('name'),
+            'contact_name' => $this->request->getPost('contact_name'),
+            'phone'        => $this->request->getPost('phone'),
+            'email'        => $this->request->getPost('email'),
+            'address'      => $this->request->getPost('address'),
+            'notes'        => $this->request->getPost('notes'),
+            'is_active'    => $this->request->getPost('is_active') ? 1 : 0,
+        ]);
+
+        return redirect()->to('/suppliers')->with('success', 'Supplier berhasil ditambahkan.');
+    }
+
+    public function edit($id)
+    {
+        $data = [
+            'title'    => 'Edit Supplier',
+            'supplier' => $this->supplierModel->find($id)
+        ];
+        return view('suppliers/form', $data);
+    }
+
+    public function update($id)
+    {
+        $rules = [
+            'code' => "required|is_unique[suppliers.code,id,{$id}]",
+            'name' => 'required'
+        ];
+
+        if (!$this->validate($rules)) {
+            return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
+        }
+
+        $this->supplierModel->update($id, [
+            'code'         => $this->request->getPost('code'),
+            'name'         => $this->request->getPost('name'),
+            'contact_name' => $this->request->getPost('contact_name'),
+            'phone'        => $this->request->getPost('phone'),
+            'email'        => $this->request->getPost('email'),
+            'address'      => $this->request->getPost('address'),
+            'notes'        => $this->request->getPost('notes'),
+            'is_active'    => $this->request->getPost('is_active') ? 1 : 0,
+        ]);
+
+        return redirect()->to('/suppliers')->with('success', 'Supplier berhasil diperbarui.');
+    }
+
+    public function delete($id)
+    {
+        $this->supplierModel->delete($id);
+        return redirect()->to('/suppliers')->with('success', 'Supplier berhasil dihapus.');
+    }
+}
