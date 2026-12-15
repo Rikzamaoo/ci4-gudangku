@@ -1,0 +1,85 @@
+/* ==========================================================================
+   Gudangku Design System Tokens
+   Grounded in design.md, SKILL.md (10 Golden Rules), & design-taste-frontend
+   Palette: Cobalt Blue (#3B4DF0), Cool Alabaster (#F2F4F9), Obsidian (#12151C)
+   Strict rule: Zero violet/lavender anywhere in the palette.
+   ========================================================================== */
+
+:root {
+  /* Surface & Canvas */
+  --gk-bg-canvas: #F2F4F9;
+  --gk-surface: #FFFFFF;
+  --gk-surface-subtle: #F5F7FB;
+  --gk-surface-hover: #FAFBFD;
+  --gk-surface-obsidian: #12151C;
+  --gk-surface-obsidian-hover: #1C202B;
+
+  /* Brand & Primary (Pure Cobalt Blue — Hue ~232deg) */
+  --gk-primary: #3B4DF0;
+  --gk-primary-hover: #2E3ED9;
+  --gk-primary-soft: #EBF0FF;
+  --gk-primary-ring: rgba(59, 77, 240, 0.22);
+
+  /* Text Hierarchy (WCAG AA compliant >= 4.5:1) */
+  --gk-text-primary: #141824;
+  --gk-text-secondary: #475066;
+  --gk-text-muted: #60687C;
+  --gk-text-on-primary: #FFFFFF;
+  --gk-text-on-obsidian: #F8FAFC;
+  --gk-obsidian-muted: #94A3B8;
+
+  /* Borders & Interactive Surfaces */
+  --gk-border: #E6E9F2;
+  --gk-border-subtle: #EEF1F7;
+  --gk-border-hover: #CFD5E3;
+  --gk-card-border-hover: #D7DCE8;
+  --gk-btn-subtle-hover: #EBEEF6;
+
+  /* Semantic Status (Stock & Trends — WCAG AA compliant) */
+  --gk-success: #15803D;
+  --gk-success-bright: #4ADE80;
+  --gk-success-on-bright: #052E16;
+  --gk-success-bg: #DCFCE7;
+  --gk-warning: #92400E;
+  --gk-warning-icon: #D97706;
+  --gk-warning-bg: #FEF3C7;
+  --gk-danger: #DC2626;
+  --gk-danger-bg: #FEE2E2;
+
+  /* Chart Tokens */
+  --gk-chart-muted: #E2E6F0;
+  --gk-chart-muted-hover: #CBD2E3;
+  --gk-chart-track: #EEF1F7;
+  --gk-chart-grid: #EEF1F7;
+  --gk-chart-tick: #60687C;
+
+  /* Typography */
+  --gk-font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --gk-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Layout & Spacing (8px / 4px base grid) */
+  --gk-sidebar-width: 256px;
+  --gk-topbar-height: 76px;
+  --gk-gap-bento: 20px;
+
+  /* Nested Corner Radius Scale */
+  --gk-radius-shell: 24px;
+  --gk-radius-card: 18px;
+  --gk-radius-nav: 14px;
+  --gk-radius-control: 10px;
+  --gk-radius-pill: 9999px;
+
+  /* Elevation & Shadows */
+  --gk-shadow-card: 0 2px 12px rgba(20, 24, 36, 0.03);
+  --gk-shadow-card-hover: 0 10px 24px -8px rgba(20, 24, 36, 0.09);
+  --gk-shadow-primary: 0 10px 24px -6px rgba(59, 77, 240, 0.36);
+  --gk-shadow-nav: 0 6px 16px -4px rgba(59, 77, 240, 0.36);
+  --gk-shadow-topbar: 0 4px 16px -4px rgba(20, 24, 36, 0.06);
+
+  /* Snappy Warehouse Motion */
+  --gk-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --gk-ease-press: cubic-bezier(0.4, 0, 0.2, 1);
+  --gk-dur-fast: 120ms;
+  --gk-dur-base: 180ms;
+  --gk-dur-modal: 220ms;
+}

@@ -111,3 +111,9 @@ vendor/
 
 # Visual Studio Code
 .vscode/
+
+# AI Skill
+PRD_Gudangku_v1.0.md
+.aider-desk 
+.agents
+SKILL.md
