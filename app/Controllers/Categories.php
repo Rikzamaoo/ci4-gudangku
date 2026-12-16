@@ -24,17 +24,26 @@ class Categories extends BaseController
         }
 
         $data = [
-            'title'      => 'Data Kategori',
-            'categories' => $builder->paginate(10, 'default'),
-            'pager'      => $this->categoryModel->pager,
-            'search'     => $keyword
+            'title'       => 'Data Kategori',
+            'subtitle'    => 'Kelompokkan barang berdasarkan kategori inventaris',
+            'breadcrumbs' => [['label' => 'Kategori']],
+            'categories'  => $builder->paginate(10, 'default'),
+            'pager'       => $this->categoryModel->pager,
+            'search'      => $keyword
         ];
         return view('categories/index', $data);
     }
 
     public function new()
     {
-        return view('categories/form', ['title' => 'Tambah Kategori']);
+        return view('categories/form', [
+            'title'       => 'Tambah Kategori',
+            'subtitle'    => 'Buat kategori baru untuk pengelompokan barang',
+            'breadcrumbs' => [
+                ['label' => 'Kategori', 'url' => site_url('/categories')],
+                ['label' => 'Tambah Kategori'],
+            ],
+        ]);
     }
 
     public function create()
@@ -61,8 +70,13 @@ class Categories extends BaseController
     public function edit($id)
     {
         $data = [
-            'title'    => 'Edit Kategori',
-            'category' => $this->categoryModel->find($id)
+            'title'       => 'Edit Kategori',
+            'subtitle'    => 'Perbarui nama, kode, atau status aktif kategori',
+            'breadcrumbs' => [
+                ['label' => 'Kategori', 'url' => site_url('/categories')],
+                ['label' => 'Edit Kategori'],
+            ],
+            'category'    => $this->categoryModel->find($id)
         ];
 
         if (!$data['category']) {

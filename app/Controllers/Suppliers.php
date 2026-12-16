@@ -24,17 +24,26 @@ class Suppliers extends BaseController
         }
 
         $data = [
-            'title'     => 'Data Supplier',
-            'suppliers' => $builder->paginate(10, 'default'),
-            'pager'     => $this->supplierModel->pager,
-            'search'    => $keyword
+            'title'       => 'Data Supplier',
+            'subtitle'    => 'Kelola data pemasok barang dan informasi kontak',
+            'breadcrumbs' => [['label' => 'Supplier']],
+            'suppliers'   => $builder->paginate(10, 'default'),
+            'pager'       => $this->supplierModel->pager,
+            'search'      => $keyword
         ];
         return view('suppliers/index', $data);
     }
 
     public function new()
     {
-        return view('suppliers/form', ['title' => 'Tambah Supplier']);
+        return view('suppliers/form', [
+            'title'       => 'Tambah Supplier',
+            'subtitle'    => 'Daftarkan supplier baru untuk transaksi barang masuk',
+            'breadcrumbs' => [
+                ['label' => 'Supplier', 'url' => site_url('/suppliers')],
+                ['label' => 'Tambah Supplier'],
+            ],
+        ]);
     }
 
     public function create()
@@ -65,8 +74,13 @@ class Suppliers extends BaseController
     public function edit($id)
     {
         $data = [
-            'title'    => 'Edit Supplier',
-            'supplier' => $this->supplierModel->find($id)
+            'title'       => 'Edit Supplier',
+            'subtitle'    => 'Perbarui informasi kontak dan alamat supplier',
+            'breadcrumbs' => [
+                ['label' => 'Supplier', 'url' => site_url('/suppliers')],
+                ['label' => 'Edit Supplier'],
+            ],
+            'supplier'    => $this->supplierModel->find($id)
         ];
 
         if (!$data['supplier']) {

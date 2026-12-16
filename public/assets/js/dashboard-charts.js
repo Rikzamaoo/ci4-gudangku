@@ -3,7 +3,7 @@
  * - Grouped Pill-Bar Chart (Barang Masuk vs Barang Keluar) with Obsidian Tooltip
  * - Concentric Radial Arc Chart (Status Stok: Normal, Low Stock, Out of Stock)
  */
-document.addEventListener('DOMContentLoaded', () => {
+window.gkInitDashboardCharts = () => {
   if (typeof Chart === 'undefined') return;
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -219,4 +219,10 @@ document.addEventListener('DOMContentLoaded', () => {
       },
     });
   }
-});
+};
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', window.gkInitDashboardCharts);
+} else {
+  window.gkInitDashboardCharts();
+}
