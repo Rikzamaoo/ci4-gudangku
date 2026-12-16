@@ -13,7 +13,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
 
     <link href="<?= base_url('assets/css/gudangku-tokens.css') ?>" rel="stylesheet">
-    <link href="<?= base_url('assets/css/gudangku-app.css') ?>" rel="stylesheet">
+    <link href="<?= base_url('assets/css/gudangku-app.css') ?>?v=<?= @filemtime(FCPATH . 'assets/css/gudangku-app.css') ?: '1' ?>" rel="stylesheet">
 </head>
 <body>
 <a href="#main-content" class="visually-hidden-focusable position-fixed top-0 start-0 m-2 gk-btn gk-btn-primary gk-btn-sm" style="z-index: 2100;">
@@ -83,15 +83,26 @@
         <!-- Obsidian Quick Action / Role Card -->
         <div class="gk-sidebar-obsidian">
             <div class="gk-obsidian-card">
-                <div class="gk-obsidian-icon">
-                    <i class="bi bi-shield-check"></i>
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div class="gk-obsidian-icon mb-0">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <span class="gk-pill" style="background: rgba(255,255,255,0.12); color: #fff;">
+                        <?= esc(ucfirst((string) (session()->get('role') ?? 'User'))) ?>
+                    </span>
                 </div>
-                <div class="gk-obsidian-title">Akses <?= esc(ucfirst((string) (session()->get('role') ?? 'User'))) ?></div>
-                <div class="gk-obsidian-desc">Catat pergerakan barang masuk &amp; keluar secara real-time.</div>
-                <a href="<?= site_url('/stock-in') ?>" class="gk-btn gk-btn-primary gk-btn-sm w-100">
-                    <i class="bi bi-plus-lg"></i>
-                    <span>Catat Barang</span>
-                </a>
+                <div class="gk-obsidian-title mt-2">Aksi Cepat Gudang</div>
+                <div class="gk-obsidian-desc">Catat pergerakan barang masuk &amp; keluar secara langsung.</div>
+                <div class="d-flex gap-2">
+                    <a href="<?= site_url('/stock-in') ?>" class="gk-btn gk-btn-primary gk-btn-sm flex-fill px-2">
+                        <i class="bi bi-box-arrow-in-down"></i>
+                        <span>Masuk</span>
+                    </a>
+                    <a href="<?= site_url('/stock-out') ?>" class="gk-btn gk-btn-sm flex-fill px-2" style="background: rgba(255,255,255,0.12); color: #fff;">
+                        <i class="bi bi-box-arrow-up"></i>
+                        <span>Keluar</span>
+                    </a>
+                </div>
             </div>
         </div>
     </aside>
@@ -126,7 +137,18 @@
             <div class="gk-topbar-actions">
                 <button
                     type="button"
-                    class="gk-circle-btn"
+                    class="gk-btn gk-btn-subtle gk-btn-sm d-none d-md-inline-flex rounded-pill px-3"
+                    data-bs-toggle="modal"
+                    data-bs-target="#gkSearchModal"
+                    aria-label="Pencarian cepat menu (Ctrl+K)"
+                >
+                    <i class="bi bi-search"></i>
+                    <span>Cari cepat</span>
+                    <kbd class="ms-1 px-1 rounded border bg-white text-secondary" style="font-size: 0.68rem;">Ctrl+K</kbd>
+                </button>
+                <button
+                    type="button"
+                    class="gk-circle-btn d-md-none"
                     data-bs-toggle="modal"
                     data-bs-target="#gkSearchModal"
                     aria-label="Pencarian cepat menu (Ctrl+K)"
@@ -212,6 +234,19 @@
         </header>
 
         <main class="gk-content" id="main-content" tabindex="-1">
+            <?php if (!empty($breadcrumbs) && is_array($breadcrumbs)): ?>
+                <nav class="gk-breadcrumb" aria-label="Breadcrumb">
+                    <a href="<?= site_url('/dashboard') ?>">Dashboard</a>
+                    <?php foreach ($breadcrumbs as $crumb): ?>
+                        <i class="bi bi-chevron-right" style="font-size: 0.68rem;" aria-hidden="true"></i>
+                        <?php if (!empty($crumb['url'])): ?>
+                            <a href="<?= esc($crumb['url']) ?>"><?= esc($crumb['label']) ?></a>
+                        <?php else: ?>
+                            <span aria-current="page"><?= esc($crumb['label']) ?></span>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                </nav>
+            <?php endif; ?>
             <?php if (session()->getFlashdata('success')): ?>
                 <div class="alert alert-success gk-alert alert-dismissible fade show d-flex align-items-center gap-2 mb-3" role="alert">
                     <i class="bi bi-check-circle-fill"></i>
@@ -238,13 +273,14 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 18px;">
             <div class="modal-body p-3">
+                <h2 id="gkSearchModalLabel" class="visually-hidden">Pencarian Cepat Modul</h2>
                 <div class="d-flex align-items-center gap-2 border-bottom pb-2 mb-2">
                     <i class="bi bi-search text-muted ms-2"></i>
                     <input
                         type="text"
                         id="gkQuickSearchInput"
                         class="form-control border-0 shadow-none"
-                        placeholder="Cari modul (contoh: barang masuk, supplier, laporan)..."
+                        placeholder="Cari modul (barang, kategori, satuan, supplier, stok)..."
                         aria-label="Cari modul"
                     >
                     <span class="badge bg-light text-secondary border" style="font-size: 0.7rem;">ESC</span>
@@ -256,6 +292,18 @@
                     </a>
                     <a href="<?= site_url('/products') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
                         <span class="d-flex align-items-center gap-2"><i class="bi bi-box-seam text-primary"></i> Data Barang</span>
+                        <span class="text-muted small">Master</span>
+                    </a>
+                    <a href="<?= site_url('/categories') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
+                        <span class="d-flex align-items-center gap-2"><i class="bi bi-tags text-primary"></i> Kategori</span>
+                        <span class="text-muted small">Master</span>
+                    </a>
+                    <a href="<?= site_url('/units') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
+                        <span class="d-flex align-items-center gap-2"><i class="bi bi-rulers text-primary"></i> Satuan</span>
+                        <span class="text-muted small">Master</span>
+                    </a>
+                    <a href="<?= site_url('/suppliers') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
+                        <span class="d-flex align-items-center gap-2"><i class="bi bi-truck text-primary"></i> Supplier</span>
                         <span class="text-muted small">Master</span>
                     </a>
                     <a href="<?= site_url('/stock-in') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
@@ -274,14 +322,53 @@
                         <span class="d-flex align-items-center gap-2"><i class="bi bi-file-earmark-bar-graph text-primary"></i> Laporan Inventaris</span>
                         <span class="text-muted small">Laporan</span>
                     </a>
+                    <?php if (function_exists('is_admin') && is_admin()): ?>
+                        <a href="<?= site_url('/users') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
+                            <span class="d-flex align-items-center gap-2"><i class="bi bi-people text-primary"></i> Manajemen User</span>
+                            <span class="text-muted small">Sistem</span>
+                        </a>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
     </div>
 </div>
 
+<!-- Shared Delete Confirmation Modal -->
+<div class="modal fade" id="gkDeleteModal" tabindex="-1" aria-labelledby="gkDeleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 420px;">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 18px;">
+            <div class="modal-body p-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <span class="gk-kpi-icon" style="background: var(--gk-danger-bg); color: var(--gk-danger); flex-shrink: 0;">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                    </span>
+                    <div>
+                        <h2 id="gkDeleteModalLabel" class="h6 fw-bold mb-0">Konfirmasi Hapus Data</h2>
+                        <p class="small text-secondary mb-0">Tindakan ini tidak dapat dibatalkan langsung.</p>
+                    </div>
+                </div>
+                <p class="small mb-2">
+                    Anda yakin ingin menghapus <strong id="gkDeleteItemName">item ini</strong>?
+                </p>
+                <p id="gkDeleteItemHint" class="small text-secondary bg-light rounded-3 p-2 mb-3 d-none"></p>
+                <form id="gkDeleteForm" method="post" action="" data-gk-submit>
+                    <?= csrf_field() ?>
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="button" class="gk-btn gk-btn-subtle gk-btn-sm" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="gk-btn gk-btn-danger gk-btn-sm" data-loading-text="Menghapus...">
+                            <i class="bi bi-trash"></i>
+                            <span>Ya, Hapus</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="<?= base_url('assets/js/gudangku-ui.js') ?>"></script>
+<script src="<?= base_url('assets/js/gudangku-ui.js') ?>?v=<?= @filemtime(FCPATH . 'assets/js/gudangku-ui.js') ?: '1' ?>"></script>
 <?= $this->renderSection('scripts') ?>
 </body>
 </html>

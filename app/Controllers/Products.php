@@ -21,14 +21,18 @@ class Products extends BaseController
     {
         $keyword = $this->request->getGet('search');
         $category_id = $this->request->getGet('category');
+        $stock_status = $this->request->getGet('stock_status');
 
         $data = [
-            'title'           => 'Data Produk',
-            'products'        => $this->productModel->getProductsWithRelations($keyword, $category_id),
+            'title'           => 'Data Barang',
+            'subtitle'        => 'Kelola daftar barang, stok minimum, dan kategori',
+            'breadcrumbs'     => [['label' => 'Data Barang']],
+            'products'        => $this->productModel->getProductsWithRelations($keyword, $category_id, $stock_status),
             'pager'           => $this->productModel->pager,
             'categories'      => $this->categoryModel->where('is_active', 1)->findAll(),
             'search'          => $keyword,
-            'category_filter' => $category_id
+            'category_filter' => $category_id,
+            'stock_filter'    => $stock_status,
         ];
         return view('products/index', $data);
     }
@@ -36,9 +40,14 @@ class Products extends BaseController
     public function new()
     {
         return view('products/form', [
-            'title'      => 'Tambah Produk',
-            'categories' => $this->categoryModel->where('is_active', 1)->findAll(),
-            'units'      => $this->unitModel->where('is_active', 1)->findAll()
+            'title'       => 'Tambah Barang',
+            'subtitle'    => 'Tambahkan barang baru ke master inventaris',
+            'breadcrumbs' => [
+                ['label' => 'Data Barang', 'url' => site_url('/products')],
+                ['label' => 'Tambah Barang'],
+            ],
+            'categories'  => $this->categoryModel->where('is_active', 1)->findAll(),
+            'units'       => $this->unitModel->where('is_active', 1)->findAll()
         ]);
     }
 
@@ -75,14 +84,19 @@ class Products extends BaseController
     public function edit($id)
     {
         $data = [
-            'title'      => 'Edit Produk',
-            'product'    => $this->productModel->find($id),
-            'categories' => $this->categoryModel->where('is_active', 1)->findAll(),
-            'units'      => $this->unitModel->where('is_active', 1)->findAll()
+            'title'       => 'Edit Barang',
+            'subtitle'    => 'Perbarui informasi dan batas stok minimum barang',
+            'breadcrumbs' => [
+                ['label' => 'Data Barang', 'url' => site_url('/products')],
+                ['label' => 'Edit Barang'],
+            ],
+            'product'     => $this->productModel->find($id),
+            'categories'  => $this->categoryModel->where('is_active', 1)->findAll(),
+            'units'       => $this->unitModel->where('is_active', 1)->findAll()
         ];
 
         if (!$data['product']) {
-            return redirect()->to('/products')->with('error', 'Data produk tidak ditemukan.');
+            return redirect()->to('/products')->with('error', 'Data barang tidak ditemukan.');
         }
 
         return view('products/form', $data);

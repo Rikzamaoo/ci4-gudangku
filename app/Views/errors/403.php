@@ -13,11 +13,11 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
 
     <link href="<?= base_url('assets/css/gudangku-tokens.css') ?>" rel="stylesheet">
-    <link href="<?= base_url('assets/css/gudangku-app.css') ?>" rel="stylesheet">
+    <link href="<?= base_url('assets/css/gudangku-app.css') ?>?v=<?= @filemtime(FCPATH . 'assets/css/gudangku-app.css') ?: '1' ?>" rel="stylesheet">
 </head>
 <body class="d-flex align-items-center justify-content-center p-3" style="min-height: 100vh;">
 
-<main class="gk-card text-center p-5" style="max-width: 460px;">
+<main class="gk-card gk-standalone-page text-center p-5" style="max-width: 460px;">
     <div class="gk-kpi-icon mx-auto mb-3" style="width: 56px; height: 56px; background: var(--gk-danger-bg); color: var(--gk-danger); font-size: 1.5rem; border-radius: 16px;">
         <i class="bi bi-shield-exclamation"></i>
     </div>
@@ -31,5 +31,6 @@
     </a>
 </main>
 
+<script src="<?= base_url('assets/js/gudangku-ui.js') ?>?v=<?= @filemtime(FCPATH . 'assets/js/gudangku-ui.js') ?: '1' ?>"></script>
 </body>
 </html>

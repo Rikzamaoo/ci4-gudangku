@@ -63,7 +63,7 @@
                                 <i class="bi bi-box-arrow-in-down"></i>
                             </span>
                             <span class="gk-pill gk-pill-success">
-                                +Posted
+                                Penerimaan
                             </span>
                         </div>
                         <div class="gk-kpi-label">Barang Masuk</div>
@@ -83,8 +83,8 @@
                             <span class="gk-kpi-icon">
                                 <i class="bi bi-box-arrow-up"></i>
                             </span>
-                            <span class="gk-pill <?= ((int) $stockLow + (int) $stockOut > 0) ? 'gk-pill-warning' : 'gk-pill-neutral' ?>">
-                                <?= (int) $stockLow + (int) $stockOut ?> Kritis
+                            <span class="gk-pill gk-pill-neutral">
+                                Pengeluaran
                             </span>
                         </div>
                         <div class="gk-kpi-label">Barang Keluar</div>
@@ -112,11 +112,11 @@
 
             <div class="d-flex align-items-center gap-4 mb-3 small">
                 <span class="d-inline-flex align-items-center gap-2 text-secondary">
-                    <span class="rounded-circle d-inline-block" style="width: 10px; height: 10px; background: #E2E6F0;"></span>
+                    <span class="rounded-circle d-inline-block" style="width: 10px; height: 10px; background: var(--gk-chart-muted);"></span>
                     Barang Keluar
                 </span>
                 <span class="d-inline-flex align-items-center gap-2 text-secondary">
-                    <span class="rounded-circle d-inline-block" style="width: 10px; height: 10px; background: #3B4DF0;"></span>
+                    <span class="rounded-circle d-inline-block" style="width: 10px; height: 10px; background: var(--gk-primary);"></span>
                     Barang Masuk
                 </span>
             </div>
@@ -163,7 +163,7 @@
             <div class="d-flex flex-column gap-1 mt-2">
                 <div class="gk-stat-row">
                     <div class="d-flex align-items-center gap-2">
-                        <span class="gk-stat-row-icon" style="color: #3B4DF0;"><i class="bi bi-check2-circle"></i></span>
+                        <span class="gk-stat-row-icon" style="color: var(--gk-primary);"><i class="bi bi-check2-circle"></i></span>
                         <span class="small fw-medium">Stok Normal</span>
                     </div>
                     <div class="d-flex align-items-center gap-2">
@@ -174,8 +174,8 @@
 
                 <div class="gk-stat-row">
                     <div class="d-flex align-items-center gap-2">
-                        <span class="gk-stat-row-icon" style="color: #D97706;"><i class="bi bi-exclamation-circle"></i></span>
-                        <span class="small fw-medium">Low Stock</span>
+                        <span class="gk-stat-row-icon" style="color: var(--gk-warning-icon);"><i class="bi bi-exclamation-circle"></i></span>
+                        <span class="small fw-medium">Stok Menipis</span>
                     </div>
                     <div class="d-flex align-items-center gap-2">
                         <span class="fw-bold small tabular-nums"><?= (int) $stockLow ?></span>
@@ -185,8 +185,8 @@
 
                 <div class="gk-stat-row">
                     <div class="d-flex align-items-center gap-2">
-                        <span class="gk-stat-row-icon" style="color: #EF4444;"><i class="bi bi-x-circle"></i></span>
-                        <span class="small fw-medium">Out of Stock</span>
+                        <span class="gk-stat-row-icon" style="color: var(--gk-danger);"><i class="bi bi-x-circle"></i></span>
+                        <span class="small fw-medium">Stok Habis</span>
                     </div>
                     <div class="d-flex align-items-center gap-2">
                         <span class="fw-bold small tabular-nums"><?= (int) $stockOut ?></span>
@@ -238,7 +238,15 @@
                                 <span class="text-secondary tabular-nums"><?= (int) $cat['product_count'] ?> SKU</span>
                             </div>
                             <div class="progress" style="height: 6px; background: var(--gk-border-subtle); border-radius: 999px;">
-                                <div class="progress-bar" role="progressbar" style="width: <?= $barPct ?>%; background: var(--gk-primary); border-radius: 999px;"></div>
+                                <div
+                                    class="progress-bar"
+                                    role="progressbar"
+                                    aria-label="Persentase produk kategori <?= esc($cat['name']) ?>"
+                                    aria-valuenow="<?= $barPct ?>"
+                                    aria-valuemin="0"
+                                    aria-valuemax="100"
+                                    style="width: <?= $barPct ?>%; background: var(--gk-primary); border-radius: 999px;"
+                                ></div>
                             </div>
                         </div>
                     <?php endforeach; ?>
