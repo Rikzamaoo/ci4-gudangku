@@ -45,10 +45,12 @@ class Products extends BaseController
     public function create()
     {
         $rules = [
-            'code'        => 'required|is_unique[products.code]',
-            'name'        => 'required',
-            'category_id' => 'required|numeric',
-            'unit_id'     => 'required|numeric'
+            'code'           => 'required|is_unique[products.code]',
+            'name'           => 'required',
+            'category_id'    => 'required|numeric',
+            'unit_id'        => 'required|numeric',
+            'purchase_price' => 'permit_empty|numeric|greater_than_equal_to[0]',
+            'stock_minimum'  => 'permit_empty|integer|greater_than_equal_to[0]',
         ];
 
         if (!$this->validate($rules)) {
@@ -89,8 +91,12 @@ class Products extends BaseController
     public function update($id)
     {
         $rules = [
-            'code' => "required|is_unique[products.code,id,{$id}]",
-            'name' => 'required',
+            'code'           => "required|is_unique[products.code,id,{$id}]",
+            'name'           => 'required',
+            'category_id'    => 'required|numeric',
+            'unit_id'        => 'required|numeric',
+            'purchase_price' => 'permit_empty|numeric|greater_than_equal_to[0]',
+            'stock_minimum'  => 'permit_empty|integer|greater_than_equal_to[0]',
         ];
 
         if (!$this->validate($rules)) {

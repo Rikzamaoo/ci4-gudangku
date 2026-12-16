@@ -63,6 +63,11 @@ class Units extends BaseController
             'title' => 'Edit Satuan',
             'unit'  => $this->unitModel->find($id)
         ];
+
+        if (!$data['unit']) {
+            return redirect()->to('/units')->with('error', 'Data satuan tidak ditemukan.');
+        }
+
         return view('units/form', $data);
     }
 

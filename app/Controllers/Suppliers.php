@@ -68,6 +68,11 @@ class Suppliers extends BaseController
             'title'    => 'Edit Supplier',
             'supplier' => $this->supplierModel->find($id)
         ];
+
+        if (!$data['supplier']) {
+            return redirect()->to('/suppliers')->with('error', 'Data supplier tidak ditemukan.');
+        }
+
         return view('suppliers/form', $data);
     }
 
