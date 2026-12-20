@@ -23,7 +23,8 @@ class Auth extends BaseController
         }
 
         $model = new UserModel();
-        $user  = $model->findByLogin((string) $this->request->getPost('login'));
+        $login = trim((string) $this->request->getPost('login'));
+        $user  = $model->findByLogin($login);
 
         if (! $user || ! password_verify((string) $this->request->getPost('password'), $user['password_hash'])) {
             return redirect()->back()->withInput()->with('error', 'Kredensial tidak valid.');

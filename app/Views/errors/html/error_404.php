@@ -1,84 +1,39 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
-    <meta charset="utf-8">
-    <title><?= lang('Errors.pageNotFound') ?></title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>404 &mdash; Halaman Tidak Ditemukan | Gudangku WMS</title>
 
-    <style>
-        div.logo {
-            height: 200px;
-            width: 155px;
-            display: inline-block;
-            opacity: 0.08;
-            position: absolute;
-            top: 2rem;
-            left: 50%;
-            margin-left: -73px;
-        }
-        body {
-            height: 100%;
-            background: #fafafa;
-            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-            color: #777;
-            font-weight: 300;
-        }
-        h1 {
-            font-weight: lighter;
-            letter-spacing: normal;
-            font-size: 3rem;
-            margin-top: 0;
-            margin-bottom: 0;
-            color: #222;
-        }
-        .wrap {
-            max-width: 1024px;
-            margin: 5rem auto;
-            padding: 2rem;
-            background: #fff;
-            text-align: center;
-            border: 1px solid #efefef;
-            border-radius: 0.5rem;
-            position: relative;
-        }
-        pre {
-            white-space: normal;
-            margin-top: 1.5rem;
-        }
-        code {
-            background: #fafafa;
-            border: 1px solid #efefef;
-            padding: 0.5rem 1rem;
-            border-radius: 5px;
-            display: block;
-        }
-        p {
-            margin-top: 1.5rem;
-        }
-        .footer {
-            margin-top: 2rem;
-            border-top: 1px solid #efefef;
-            padding: 1em 2em 0 2em;
-            font-size: 85%;
-            color: #999;
-        }
-        a:active,
-        a:link,
-        a:visited {
-            color: #dd4814;
-        }
-    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <link href="<?= base_url('assets/css/gudangku-tokens.css') ?>" rel="stylesheet">
+    <link href="<?= base_url('assets/css/gudangku-app.css') ?>" rel="stylesheet">
 </head>
-<body>
-    <div class="wrap">
-        <h1>404</h1>
+<body class="d-flex align-items-center justify-content-center p-3" style="min-height: 100vh;">
 
-        <p>
-            <?php if (ENVIRONMENT !== 'production') : ?>
-                <?= nl2br(esc($message)) ?>
-            <?php else : ?>
-                <?= lang('Errors.sorryCannotFind') ?>
-            <?php endif; ?>
-        </p>
+<main class="gk-card text-center p-4 p-sm-5 w-100" style="max-width: 480px;">
+    <div class="gk-kpi-icon mx-auto mb-3" style="width: 56px; height: 56px; background: var(--gk-primary-soft); color: var(--gk-primary); font-size: 1.5rem; border-radius: 16px;" aria-hidden="true">
+        <i class="bi bi-compass"></i>
     </div>
+    <h1 class="h2 fw-bold mb-2 tabular-nums">404 &mdash; Halaman Tidak Ditemukan</h1>
+    <p class="small text-secondary mb-4">
+        <?php if (defined('ENVIRONMENT') && ENVIRONMENT !== 'production' && ! empty($message)) : ?>
+            <?= nl2br(esc($message)) ?>
+        <?php else : ?>
+            Halaman atau rute yang Anda tuju tidak tersedia atau telah dipindahkan.
+        <?php endif; ?>
+    </p>
+    <a href="<?= site_url('/dashboard') ?>" class="gk-btn gk-btn-primary">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        <span>Kembali ke Dashboard</span>
+    </a>
+</main>
+
 </body>
 </html>

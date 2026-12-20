@@ -24,17 +24,30 @@ class Units extends BaseController
         }
 
         $data = [
-            'title'   => 'Data Satuan',
-            'units'   => $builder->paginate(10, 'default'),
-            'pager'   => $this->unitModel->pager,
-            'search'  => $keyword
+            'title'       => 'Data Satuan',
+            'subtitle'    => 'Kelola unit pengukuran barang seperti Pcs, Box, Kg, atau Liter',
+            'breadcrumbs' => [
+                ['label' => 'Dashboard', 'url' => site_url('/dashboard')],
+                ['label' => 'Data Satuan'],
+            ],
+            'units'       => $builder->orderBy('id', 'DESC')->paginate(10, 'default'),
+            'pager'       => $this->unitModel->pager,
+            'search'      => $keyword,
         ];
         return view('units/index', $data);
     }
 
     public function new()
     {
-        return view('units/form', ['title' => 'Tambah Satuan']);
+        return view('units/form', [
+            'title'       => 'Tambah Satuan',
+            'subtitle'    => 'Tambahkan satuan ukur baru untuk master data barang',
+            'breadcrumbs' => [
+                ['label' => 'Dashboard', 'url' => site_url('/dashboard')],
+                ['label' => 'Data Satuan', 'url' => site_url('/units')],
+                ['label' => 'Tambah Satuan'],
+            ],
+        ]);
     }
 
     public function create()
@@ -59,9 +72,20 @@ class Units extends BaseController
 
     public function edit($id)
     {
+        $unit = $this->unitModel->find($id);
+        if (!$unit) {
+            return redirect()->to('/units')->with('error', 'Data satuan tidak ditemukan.');
+        }
+
         $data = [
-            'title' => 'Edit Satuan',
-            'unit'  => $this->unitModel->find($id)
+            'title'       => 'Edit Satuan',
+            'subtitle'    => 'Perbarui kode, nama, atau status aktif satuan barang',
+            'breadcrumbs' => [
+                ['label' => 'Dashboard', 'url' => site_url('/dashboard')],
+                ['label' => 'Data Satuan', 'url' => site_url('/units')],
+                ['label' => 'Edit Satuan'],
+            ],
+            'unit'        => $unit,
         ];
         return view('units/form', $data);
     }

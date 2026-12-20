@@ -7,7 +7,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
@@ -54,17 +54,17 @@
             </a>
 
             <div class="gk-nav-group-label">Transaksi</div>
-            <a class="nav-link <?= (str_starts_with(uri_string(), 'stock-in')) ? 'active' : '' ?>" href="<?= site_url('/stock-in') ?>">
+            <a class="nav-link <?= (uri_string() === 'stock-in' || str_starts_with(uri_string(), 'stock-in/')) ? 'active' : '' ?>" href="<?= site_url('/stock-in') ?>">
                 <i class="bi bi-box-arrow-in-down"></i>
                 <span>Barang Masuk</span>
             </a>
-            <a class="nav-link <?= (str_starts_with(uri_string(), 'stock-out')) ? 'active' : '' ?>" href="<?= site_url('/stock-out') ?>">
+            <a class="nav-link <?= (uri_string() === 'stock-out' || str_starts_with(uri_string(), 'stock-out/')) ? 'active' : '' ?>" href="<?= site_url('/stock-out') ?>">
                 <i class="bi bi-box-arrow-up"></i>
                 <span>Barang Keluar</span>
             </a>
 
             <div class="gk-nav-group-label">Monitoring &amp; Sistem</div>
-            <a class="nav-link <?= (str_starts_with(uri_string(), 'stock')) ? 'active' : '' ?>" href="<?= site_url('/stock') ?>">
+            <a class="nav-link <?= (uri_string() === 'stock' || str_starts_with(uri_string(), 'stock/')) ? 'active' : '' ?>" href="<?= site_url('/stock') ?>">
                 <i class="bi bi-activity"></i>
                 <span>Monitoring Stok</span>
             </a>
@@ -98,32 +98,33 @@
 
     <!-- Main Workspace -->
     <div class="gk-main">
+        <?php $lowStockAlerts = $lowStockItems ?? gk_low_stock_alerts(5); ?>
         <header class="gk-topbar" id="gkTopbar">
-            <div class="d-flex align-items-center gap-3">
+            <div class="d-flex align-items-center gap-3 flex-grow-1 min-w-0 overflow-hidden">
                 <button
                     type="button"
-                    class="gk-circle-btn d-lg-none"
+                    class="gk-circle-btn d-lg-none flex-shrink-0"
                     id="gkSidebarToggle"
                     aria-label="Buka menu navigasi"
                     aria-expanded="false"
                     aria-controls="gkSidebar"
                 >
-                    <i class="bi bi-list fs-5"></i>
+                    <i class="bi bi-list fs-5" aria-hidden="true"></i>
                 </button>
-                <div>
-                    <h1 class="gk-page-title"><?= esc($title ?? 'Dashboard') ?></h1>
+                <div class="min-w-0">
+                    <h1 class="gk-page-title text-truncate"><?= esc($title ?? 'Dashboard') ?></h1>
                     <?php
                         $hariId  = ['Sunday'=>'Minggu','Monday'=>'Senin','Tuesday'=>'Selasa','Wednesday'=>'Rabu','Thursday'=>'Kamis','Friday'=>'Jumat','Saturday'=>'Sabtu'];
                         $bulanId = ['January'=>'Januari','February'=>'Februari','March'=>'Maret','April'=>'April','May'=>'Mei','June'=>'Juni','July'=>'Juli','August'=>'Agustus','September'=>'September','October'=>'Oktober','November'=>'November','December'=>'Desember'];
                         $tglId   = ($hariId[date('l')] ?? date('l')) . ', ' . date('j') . ' ' . ($bulanId[date('F')] ?? date('F')) . ' ' . date('Y');
                     ?>
-                    <p class="gk-page-subtitle">
+                    <p class="gk-page-subtitle text-truncate">
                         <?= esc($subtitle ?? $tglId) ?>
                     </p>
                 </div>
             </div>
 
-            <div class="gk-topbar-actions">
+            <div class="gk-topbar-actions flex-shrink-0">
                 <button
                     type="button"
                     class="gk-circle-btn"
@@ -132,7 +133,7 @@
                     aria-label="Pencarian cepat menu (Ctrl+K)"
                     title="Pencarian Cepat (Ctrl+K)"
                 >
-                    <i class="bi bi-search"></i>
+                    <i class="bi bi-search" aria-hidden="true"></i>
                 </button>
 
                 <div class="dropdown">
@@ -143,8 +144,8 @@
                         aria-expanded="false"
                         aria-label="Notifikasi stok minimum"
                     >
-                        <i class="bi bi-bell"></i>
-                        <?php if (!empty($lowStockItems)): ?>
+                        <i class="bi bi-bell" aria-hidden="true"></i>
+                        <?php if (!empty($lowStockAlerts)): ?>
                             <span class="gk-notif-dot" aria-hidden="true"></span>
                         <?php endif; ?>
                     </button>
@@ -154,12 +155,12 @@
                             <a href="<?= site_url('/stock') ?>" class="small text-decoration-none" style="color: var(--gk-primary);">Lihat Semua</a>
                         </div>
                         <hr class="my-1 border-light">
-                        <?php if (!empty($lowStockItems)): ?>
-                            <?php foreach ($lowStockItems as $item): ?>
+                        <?php if (!empty($lowStockAlerts)): ?>
+                            <?php foreach ($lowStockAlerts as $item): ?>
                                 <div class="px-2 py-2 d-flex justify-content-between align-items-center small">
                                     <div class="text-truncate pe-2">
                                         <div class="fw-semibold text-truncate"><?= esc($item['name']) ?></div>
-                                        <div class="text-muted" style="font-size: 0.72rem;">SKU: <?= esc($item['code']) ?></div>
+                                        <div class="text-muted font-mono-code" style="font-size: 0.72rem;">SKU: <?= esc($item['code']) ?></div>
                                     </div>
                                     <span class="gk-pill <?= ((int) $item['stock'] <= 0) ? 'gk-pill-danger' : 'gk-pill-warning' ?>">
                                         <?= (int) $item['stock'] ?> <?= esc($item['unit_code'] ?? '') ?>
@@ -212,68 +213,107 @@
         </header>
 
         <main class="gk-content" id="main-content" tabindex="-1">
-            <?php if (session()->getFlashdata('success')): ?>
-                <div class="alert alert-success gk-alert alert-dismissible fade show d-flex align-items-center gap-2 mb-3" role="alert">
-                    <i class="bi bi-check-circle-fill"></i>
-                    <div><?= esc(session()->getFlashdata('success')) ?></div>
-                    <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Tutup"></button>
-                </div>
-            <?php endif; ?>
-
-            <?php if (session()->getFlashdata('error')): ?>
-                <div class="alert alert-danger gk-alert gk-shake alert-dismissible fade show d-flex align-items-center gap-2 mb-3" role="alert">
-                    <i class="bi bi-exclamation-triangle-fill"></i>
-                    <div><?= esc(session()->getFlashdata('error')) ?></div>
-                    <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Tutup"></button>
-                </div>
-            <?php endif; ?>
+            <?= $this->include('layouts/partials/breadcrumb') ?>
+            <?= $this->include('layouts/partials/alerts') ?>
 
             <?= $this->renderSection('content') ?>
         </main>
+
+        <footer class="gk-footer">
+            <span>Gudangku WMS &middot; Sistem Manajemen Inventaris Gudang</span>
+            <span>Peran aktif: <strong class="text-capitalize"><?= esc($userRole) ?></strong></span>
+        </footer>
     </div>
 </div>
 
 <!-- Quick Search Modal -->
-<div class="modal fade" id="gkSearchModal" tabindex="-1" aria-labelledby="gkSearchModalLabel" aria-hidden="true">
+<div class="modal fade gk-modal" id="gkSearchModal" tabindex="-1" aria-labelledby="gkSearchModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg" style="border-radius: 18px;">
+        <div class="modal-content">
             <div class="modal-body p-3">
+                <h2 id="gkSearchModalLabel" class="visually-hidden">Pencarian Cepat Modul</h2>
                 <div class="d-flex align-items-center gap-2 border-bottom pb-2 mb-2">
-                    <i class="bi bi-search text-muted ms-2"></i>
+                    <i class="bi bi-search text-muted ms-2" aria-hidden="true"></i>
                     <input
                         type="text"
                         id="gkQuickSearchInput"
                         class="form-control border-0 shadow-none"
-                        placeholder="Cari modul (contoh: barang masuk, supplier, laporan)..."
+                        placeholder="Cari modul (contoh: produk, kategori, supplier)..."
                         aria-label="Cari modul"
                     >
-                    <span class="badge bg-light text-secondary border" style="font-size: 0.7rem;">ESC</span>
+                    <button type="button" class="gk-btn gk-btn-outline gk-btn-sm py-1 px-2" style="min-height: 28px; font-size: 0.7rem;" data-bs-dismiss="modal" aria-label="Tutup pencarian">ESC</button>
                 </div>
                 <div id="gkQuickSearchList" class="d-flex flex-column gap-1">
                     <a href="<?= site_url('/dashboard') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
-                        <span class="d-flex align-items-center gap-2"><i class="bi bi-grid-1x2 text-primary"></i> Dashboard Inventaris</span>
+                        <span class="d-flex align-items-center gap-2"><i class="bi bi-grid-1x2" style="color: var(--gk-primary);" aria-hidden="true"></i> Dashboard Inventaris</span>
                         <span class="text-muted small">Ringkasan</span>
                     </a>
                     <a href="<?= site_url('/products') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
-                        <span class="d-flex align-items-center gap-2"><i class="bi bi-box-seam text-primary"></i> Data Barang</span>
-                        <span class="text-muted small">Master</span>
+                        <span class="d-flex align-items-center gap-2"><i class="bi bi-box-seam" style="color: var(--gk-primary);" aria-hidden="true"></i> Data Barang / Produk</span>
+                        <span class="text-muted small">Master Data</span>
+                    </a>
+                    <a href="<?= site_url('/categories') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
+                        <span class="d-flex align-items-center gap-2"><i class="bi bi-tags" style="color: var(--gk-primary);" aria-hidden="true"></i> Data Kategori</span>
+                        <span class="text-muted small">Master Data</span>
+                    </a>
+                    <a href="<?= site_url('/units') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
+                        <span class="d-flex align-items-center gap-2"><i class="bi bi-rulers" style="color: var(--gk-primary);" aria-hidden="true"></i> Data Satuan</span>
+                        <span class="text-muted small">Master Data</span>
+                    </a>
+                    <a href="<?= site_url('/suppliers') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
+                        <span class="d-flex align-items-center gap-2"><i class="bi bi-truck" style="color: var(--gk-primary);" aria-hidden="true"></i> Data Supplier</span>
+                        <span class="text-muted small">Master Data</span>
                     </a>
                     <a href="<?= site_url('/stock-in') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
-                        <span class="d-flex align-items-center gap-2"><i class="bi bi-box-arrow-in-down text-primary"></i> Barang Masuk</span>
+                        <span class="d-flex align-items-center gap-2"><i class="bi bi-box-arrow-in-down" style="color: var(--gk-primary);" aria-hidden="true"></i> Barang Masuk</span>
                         <span class="text-muted small">Transaksi</span>
                     </a>
                     <a href="<?= site_url('/stock-out') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
-                        <span class="d-flex align-items-center gap-2"><i class="bi bi-box-arrow-up text-primary"></i> Barang Keluar</span>
+                        <span class="d-flex align-items-center gap-2"><i class="bi bi-box-arrow-up" style="color: var(--gk-primary);" aria-hidden="true"></i> Barang Keluar</span>
                         <span class="text-muted small">Transaksi</span>
                     </a>
                     <a href="<?= site_url('/stock') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
-                        <span class="d-flex align-items-center gap-2"><i class="bi bi-activity text-primary"></i> Monitoring Stok</span>
+                        <span class="d-flex align-items-center gap-2"><i class="bi bi-activity" style="color: var(--gk-primary);" aria-hidden="true"></i> Monitoring Stok</span>
                         <span class="text-muted small">Monitoring</span>
                     </a>
                     <a href="<?= site_url('/reports') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
-                        <span class="d-flex align-items-center gap-2"><i class="bi bi-file-earmark-bar-graph text-primary"></i> Laporan Inventaris</span>
+                        <span class="d-flex align-items-center gap-2"><i class="bi bi-file-earmark-bar-graph" style="color: var(--gk-primary);" aria-hidden="true"></i> Laporan Inventaris</span>
                         <span class="text-muted small">Laporan</span>
                     </a>
+                    <?php if (function_exists('is_admin') && is_admin()): ?>
+                        <a href="<?= site_url('/users') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
+                            <span class="d-flex align-items-center gap-2"><i class="bi bi-people" style="color: var(--gk-primary);" aria-hidden="true"></i> Manajemen User</span>
+                            <span class="text-muted small">Sistem</span>
+                        </a>
+                    <?php endif; ?>
+                </div>
+                <div id="gkQuickSearchEmpty" class="text-center text-muted small py-4 d-none">
+                    Modul tidak ditemukan. Coba kata kunci lain.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Shared Destructive Action Confirmation Modal -->
+<div class="modal fade gk-modal" id="gkConfirmModal" tabindex="-1" aria-labelledby="gkConfirmTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm" style="max-width: 400px;">
+        <div class="modal-content p-2">
+            <div class="modal-body p-3">
+                <div class="d-flex align-items-start gap-3">
+                    <span class="gk-kpi-icon flex-shrink-0" style="background: var(--gk-danger-bg); color: var(--gk-danger);">
+                        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                    </span>
+                    <div>
+                        <h2 class="h6 fw-bold mb-1" id="gkConfirmTitle">Konfirmasi Hapus</h2>
+                        <p class="small text-secondary mb-0" id="gkConfirmMessage">
+                            Apakah Anda yakin ingin menghapus data ini?
+                        </p>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <button type="button" class="gk-btn gk-btn-outline gk-btn-sm" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="gk-btn gk-btn-danger gk-btn-sm" id="gkConfirmAcceptBtn">Ya, Hapus</button>
                 </div>
             </div>
         </div>

@@ -19,16 +19,23 @@ class Products extends BaseController
 
     public function index()
     {
-        $keyword = $this->request->getGet('search');
-        $category_id = $this->request->getGet('category');
+        $keyword      = $this->request->getGet('search');
+        $category_id  = $this->request->getGet('category');
+        $stock_status = $this->request->getGet('stock_status');
 
         $data = [
-            'title'           => 'Data Produk',
-            'products'        => $this->productModel->getProductsWithRelations($keyword, $category_id),
-            'pager'           => $this->productModel->pager,
-            'categories'      => $this->categoryModel->where('is_active', 1)->findAll(),
-            'search'          => $keyword,
-            'category_filter' => $category_id
+            'title'               => 'Data Produk',
+            'subtitle'            => 'Kelola daftar barang, kode SKU, kategori, harga beli, dan batas stok minimum',
+            'breadcrumbs'         => [
+                ['label' => 'Dashboard', 'url' => site_url('/dashboard')],
+                ['label' => 'Data Produk'],
+            ],
+            'products'            => $this->productModel->getProductsWithRelations($keyword, $category_id, $stock_status),
+            'pager'               => $this->productModel->pager,
+            'categories'          => $this->categoryModel->where('is_active', 1)->findAll(),
+            'search'              => $keyword,
+            'category_filter'     => $category_id,
+            'stock_status_filter' => $stock_status,
         ];
         return view('products/index', $data);
     }
@@ -36,9 +43,15 @@ class Products extends BaseController
     public function new()
     {
         return view('products/form', [
-            'title'      => 'Tambah Produk',
-            'categories' => $this->categoryModel->where('is_active', 1)->findAll(),
-            'units'      => $this->unitModel->where('is_active', 1)->findAll()
+            'title'       => 'Tambah Produk',
+            'subtitle'    => 'Daftarkan barang baru beserta kategori, satuan, dan batas stok minimum',
+            'breadcrumbs' => [
+                ['label' => 'Dashboard', 'url' => site_url('/dashboard')],
+                ['label' => 'Data Produk', 'url' => site_url('/products')],
+                ['label' => 'Tambah Produk'],
+            ],
+            'categories'  => $this->categoryModel->where('is_active', 1)->findAll(),
+            'units'       => $this->unitModel->where('is_active', 1)->findAll(),
         ]);
     }
 
@@ -72,16 +85,23 @@ class Products extends BaseController
 
     public function edit($id)
     {
-        $data = [
-            'title'      => 'Edit Produk',
-            'product'    => $this->productModel->find($id),
-            'categories' => $this->categoryModel->where('is_active', 1)->findAll(),
-            'units'      => $this->unitModel->where('is_active', 1)->findAll()
-        ];
-
-        if (!$data['product']) {
+        $product = $this->productModel->find($id);
+        if (!$product) {
             return redirect()->to('/products')->with('error', 'Data produk tidak ditemukan.');
         }
+
+        $data = [
+            'title'       => 'Edit Produk',
+            'subtitle'    => 'Perbarui informasi barang, harga beli, atau batas stok minimum',
+            'breadcrumbs' => [
+                ['label' => 'Dashboard', 'url' => site_url('/dashboard')],
+                ['label' => 'Data Produk', 'url' => site_url('/products')],
+                ['label' => 'Edit Produk'],
+            ],
+            'product'     => $product,
+            'categories'  => $this->categoryModel->where('is_active', 1)->findAll(),
+            'units'       => $this->unitModel->where('is_active', 1)->findAll(),
+        ];
 
         return view('products/form', $data);
     }

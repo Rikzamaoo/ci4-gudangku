@@ -1,81 +1,154 @@
 <?= $this->extend('layouts/main') ?>
 <?= $this->section('content') ?>
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h4 class="mb-0"><?= esc($title) ?></h4>
-    <a href="<?= site_url('/products') ?>" class="btn btn-secondary btn-sm">Kembali</a>
+<?php $isEdit = isset($product); ?>
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <a href="<?= site_url('/products') ?>" class="gk-btn gk-btn-outline gk-btn-sm">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        <span>Kembali ke Data Produk</span>
+    </a>
 </div>
 
-<div class="card border-0 shadow-sm" style="max-width: 800px;">
-    <div class="card-body">
-        <?php if (session()->getFlashdata('errors')): ?>
-            <div class="alert alert-danger">
-                <?php foreach (session()->getFlashdata('errors') as $e): ?><div>• <?= esc($e) ?></div><?php endforeach; ?>
-            </div>
-        <?php endif; ?>
+<div class="gk-card" style="max-width: 820px;">
+    <?= $this->include('layouts/partials/form_errors') ?>
 
-        <form method="post" action="<?= isset($product) ? site_url('/products/update/'.$product['id']) : site_url('/products/create') ?>">
-            <?= csrf_field() ?>
-            
-            <div class="row">
-                <div class="col-md-4 mb-3">
-                    <label class="form-label">Kode Produk (SKU) <span class="text-danger">*</span></label>
-                    <input type="text" name="code" class="form-control" value="<?= esc(old('code', $product['code'] ?? '')) ?>" required>
-                </div>
-                <div class="col-md-8 mb-3">
-                    <label class="form-label">Nama Produk <span class="text-danger">*</span></label>
-                    <input type="text" name="name" class="form-control" value="<?= esc(old('name', $product['name'] ?? '')) ?>" required>
-                </div>
-            </div>
+    <form
+        method="post"
+        action="<?= $isEdit ? site_url('/products/update/' . $product['id']) : site_url('/products/create') ?>"
+        data-gk-submit
+    >
+        <?= csrf_field() ?>
 
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <label class="form-label">Kategori <span class="text-danger">*</span></label>
-                    <select name="category_id" class="form-select" required>
-                        <option value="">Pilih Kategori...</option>
-                        <?php foreach($categories as $cat): ?>
-                            <option value="<?= $cat['id'] ?>" <?= (old('category_id', $product['category_id'] ?? '') == $cat['id']) ? 'selected' : '' ?>><?= esc($cat['name']) ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label class="form-label">Satuan <span class="text-danger">*</span></label>
-                    <select name="unit_id" class="form-select" required>
-                        <option value="">Pilih Satuan...</option>
-                        <?php foreach($units as $unit): ?>
-                            <option value="<?= $unit['id'] ?>" <?= (old('unit_id', $product['unit_id'] ?? '') == $unit['id']) ? 'selected' : '' ?>><?= esc($unit['name']) ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-            </div>
+        <div class="gk-form-section-title">Informasi Utama</div>
 
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <label class="form-label">Harga Beli (Rp)</label>
-                    <input type="number" name="purchase_price" class="form-control" value="<?= esc(old('purchase_price', $product['purchase_price'] ?? '0')) ?>" min="0">
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label class="form-label">Batas Minimum Stok</label>
-                    <input type="number" name="stock_minimum" class="form-control" value="<?= esc(old('stock_minimum', $product['stock_minimum'] ?? '0')) ?>" min="0">
-                    <small class="text-muted">Sistem akan memberi peringatan jika stok di bawah angka ini.</small>
-                </div>
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-md-4">
+                <label for="productCode" class="gk-label">
+                    Kode Produk (SKU) <span class="text-danger">*</span>
+                </label>
+                <input
+                    type="text"
+                    id="productCode"
+                    name="code"
+                    class="form-control gk-input font-mono-code"
+                    value="<?= esc(old('code', $product['code'] ?? '')) ?>"
+                    placeholder="cth: BRG-001"
+                    required
+                    autofocus
+                >
+            </div>
+            <div class="col-12 col-md-8">
+                <label for="productName" class="gk-label">
+                    Nama Produk <span class="text-danger">*</span>
+                </label>
+                <input
+                    type="text"
+                    id="productName"
+                    name="name"
+                    class="form-control gk-input"
+                    value="<?= esc(old('name', $product['name'] ?? '')) ?>"
+                    placeholder="Masukkan nama barang lengkap"
+                    required
+                >
             </div>
 
-            <div class="mb-3">
-                <label class="form-label">Deskripsi Produk</label>
-                <textarea name="description" class="form-control" rows="3"><?= esc(old('description', $product['description'] ?? '')) ?></textarea>
+            <div class="col-12 col-md-6">
+                <label for="productCategory" class="gk-label">
+                    Kategori <span class="text-danger">*</span>
+                </label>
+                <select id="productCategory" name="category_id" class="form-select gk-select" required>
+                    <option value="">Pilih Kategori...</option>
+                    <?php foreach ($categories as $cat): ?>
+                        <option value="<?= (int) $cat['id'] ?>" <?= ((string) old('category_id', $product['category_id'] ?? '') === (string) $cat['id']) ? 'selected' : '' ?>>
+                            <?= esc($cat['name']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
             </div>
 
-            <div class="mb-4">
-                <div class="form-check form-switch">
-                    <input class="form-check-input" type="checkbox" name="is_active" value="1" id="is_active" <?= (old('is_active', $product['is_active'] ?? 1) == 1) ? 'checked' : '' ?>>
-                    <label class="form-check-label" for="is_active">Status Aktif (Dapat dipilih saat transaksi)</label>
+            <div class="col-12 col-md-6">
+                <label for="productUnit" class="gk-label">
+                    Satuan <span class="text-danger">*</span>
+                </label>
+                <select id="productUnit" name="unit_id" class="form-select gk-select" required>
+                    <option value="">Pilih Satuan...</option>
+                    <?php foreach ($units as $unit): ?>
+                        <option value="<?= (int) $unit['id'] ?>" <?= ((string) old('unit_id', $product['unit_id'] ?? '') === (string) $unit['id']) ? 'selected' : '' ?>>
+                            <?= esc($unit['name']) ?> (<?= esc($unit['code']) ?>)
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+        </div>
+
+        <div class="gk-form-section-title">Harga, Stok &amp; Keterangan</div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-md-6">
+                <label for="purchasePrice" class="gk-label">Harga Beli (Rp)</label>
+                <input
+                    type="number"
+                    id="purchasePrice"
+                    name="purchase_price"
+                    class="form-control gk-input tabular-nums"
+                    value="<?= esc(old('purchase_price', $product['purchase_price'] ?? '0')) ?>"
+                    min="0"
+                    step="1"
+                >
+                <span class="gk-form-hint">Digunakan sebagai referensi nilai persediaan barang.</span>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label for="stockMinimum" class="gk-label">Batas Minimum Stok</label>
+                <input
+                    type="number"
+                    id="stockMinimum"
+                    name="stock_minimum"
+                    class="form-control gk-input tabular-nums"
+                    value="<?= esc(old('stock_minimum', $product['stock_minimum'] ?? '0')) ?>"
+                    min="0"
+                    step="1"
+                >
+                <span class="gk-form-hint">Sistem memberi peringatan Low Stock jika stok mencapai batas ini.</span>
+            </div>
+
+            <div class="col-12">
+                <label for="productDescription" class="gk-label">Deskripsi Produk</label>
+                <textarea
+                    id="productDescription"
+                    name="description"
+                    class="form-control gk-textarea"
+                    rows="3"
+                    placeholder="Spesifikasi singkat, lokasi rak, atau catatan barang (opsional)"
+                ><?= esc(old('description', $product['description'] ?? '')) ?></textarea>
+            </div>
+
+            <div class="col-12">
+                <div class="form-check form-switch gk-form-switch">
+                    <input
+                        class="form-check-input"
+                        type="checkbox"
+                        name="is_active"
+                        value="1"
+                        id="is_active"
+                        <?= ((string) old('is_active', $product['is_active'] ?? 1) === '1') ? 'checked' : '' ?>
+                    >
+                    <label class="form-check-label fw-medium ms-1" for="is_active">
+                        Status Aktif <span class="text-muted small fw-normal">(Dapat dipilih saat transaksi barang masuk/keluar)</span>
+                    </label>
                 </div>
             </div>
-            
-            <button type="submit" class="btn btn-primary">Simpan Produk</button>
-        </form>
-    </div>
+        </div>
+
+        <div class="gk-form-actions">
+            <a href="<?= site_url('/products') ?>" class="gk-btn gk-btn-outline">Batal</a>
+            <button type="submit" class="gk-btn gk-btn-primary" data-loading-text="Menyimpan...">
+                <i class="bi bi-check2" aria-hidden="true"></i>
+                <span><?= $isEdit ? 'Simpan Perubahan' : 'Simpan Produk' ?></span>
+            </button>
+        </div>
+    </form>
 </div>
 
 <?= $this->endSection() ?>

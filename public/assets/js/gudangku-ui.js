@@ -68,24 +68,38 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Focus search input when Quick Search modal opens
   const searchModal = document.getElementById('gkSearchModal');
+  const quickInput = document.getElementById('gkQuickSearchInput');
+  const quickList = document.getElementById('gkQuickSearchList');
+  const quickEmpty = document.getElementById('gkQuickSearchEmpty');
+
+  const filterQuickSearch = () => {
+    if (!quickInput || !quickList) return;
+    const q = quickInput.value.trim().toLowerCase();
+    let visibleCount = 0;
+    quickList.querySelectorAll('[data-search-item]').forEach((item) => {
+      const text = item.textContent.toLowerCase();
+      const hidden = q.length > 0 && !text.includes(q);
+      item.classList.toggle('d-none', hidden);
+      if (!hidden) visibleCount += 1;
+    });
+    if (quickEmpty) {
+      quickEmpty.classList.toggle('d-none', visibleCount > 0);
+    }
+  };
+
   if (searchModal) {
     searchModal.addEventListener('shown.bs.modal', () => {
-      const input = document.getElementById('gkQuickSearchInput');
-      if (input) input.focus();
+      if (quickInput) {
+        quickInput.value = '';
+        filterQuickSearch();
+        quickInput.focus();
+      }
     });
   }
 
   // Quick Search client-side filter
-  const quickInput = document.getElementById('gkQuickSearchInput');
-  const quickList = document.getElementById('gkQuickSearchList');
   if (quickInput && quickList) {
-    quickInput.addEventListener('input', () => {
-      const q = quickInput.value.trim().toLowerCase();
-      quickList.querySelectorAll('[data-search-item]').forEach((item) => {
-        const text = item.textContent.toLowerCase();
-        item.classList.toggle('d-none', q.length > 0 && !text.includes(q));
-      });
-    });
+    quickInput.addEventListener('input', filterQuickSearch);
   }
 
   // 2. Sticky Topbar Scroll Shadow
@@ -110,13 +124,69 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // 4. Anti Double-Submit Loading State for Forms
+  const setButtonLoading = (btn, loadingText) => {
+    if (!btn || btn.disabled) return;
+    btn.disabled = true;
+    const spinner = document.createElement('span');
+    spinner.className = 'spinner-border spinner-border-sm';
+    spinner.setAttribute('role', 'status');
+    spinner.setAttribute('aria-hidden', 'true');
+    const label = document.createElement('span');
+    label.textContent = loadingText || 'Memproses...';
+    btn.replaceChildren(spinner, label);
+  };
+
   document.querySelectorAll('form[data-gk-submit]').forEach((form) => {
     form.addEventListener('submit', () => {
       const btn = form.querySelector('button[type="submit"]');
-      if (!btn || btn.disabled) return;
-      const loadingText = btn.getAttribute('data-loading-text') || 'Memproses...';
-      btn.disabled = true;
-      btn.innerHTML = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span><span>${loadingText}</span>`;
+      const loadingText = btn ? btn.getAttribute('data-loading-text') : '';
+      setButtonLoading(btn, loadingText || 'Menyimpan...');
     });
   });
+
+  // 5. Shared Confirmation Modal for Destructive Actions
+  const confirmModalEl = document.getElementById('gkConfirmModal');
+  if (confirmModalEl && window.bootstrap) {
+    const confirmModal = bootstrap.Modal.getOrCreateInstance(confirmModalEl);
+    const titleEl = document.getElementById('gkConfirmTitle');
+    const msgEl = document.getElementById('gkConfirmMessage');
+    const acceptBtn = document.getElementById('gkConfirmAcceptBtn');
+    let pendingForm = null;
+
+    document.querySelectorAll('form[data-gk-confirm]').forEach((form) => {
+      form.addEventListener('submit', (e) => {
+        if (form.dataset.confirmed === 'true') {
+          return;
+        }
+        e.preventDefault();
+        pendingForm = form;
+        if (titleEl) {
+          titleEl.textContent = form.getAttribute('data-gk-confirm-title') || 'Konfirmasi Hapus';
+        }
+        if (msgEl) {
+          msgEl.textContent = form.getAttribute('data-gk-confirm-message') || 'Apakah Anda yakin ingin melanjutkan tindakan ini?';
+        }
+        if (acceptBtn) {
+          acceptBtn.disabled = false;
+          acceptBtn.textContent = form.getAttribute('data-gk-confirm-btn') || 'Ya, Hapus';
+        }
+        confirmModal.show();
+      });
+    });
+
+    if (acceptBtn) {
+      acceptBtn.addEventListener('click', () => {
+        if (!pendingForm) return;
+        const formToSubmit = pendingForm;
+        pendingForm = null;
+        formToSubmit.dataset.confirmed = 'true';
+        setButtonLoading(acceptBtn, 'Menghapus...');
+        formToSubmit.submit();
+      });
+    }
+
+    confirmModalEl.addEventListener('hidden.bs.modal', () => {
+      pendingForm = null;
+    });
+  }
 });

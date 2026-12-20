@@ -20,21 +20,35 @@ class Suppliers extends BaseController
             $builder->groupStart()
                     ->like('name', $keyword)
                     ->orLike('code', $keyword)
+                    ->orLike('contact_name', $keyword)
                     ->groupEnd();
         }
 
         $data = [
-            'title'     => 'Data Supplier',
-            'suppliers' => $builder->paginate(10, 'default'),
-            'pager'     => $this->supplierModel->pager,
-            'search'    => $keyword
+            'title'       => 'Data Supplier',
+            'subtitle'    => 'Kelola data pemasok barang, kontak PIC, telepon, dan alamat pengiriman',
+            'breadcrumbs' => [
+                ['label' => 'Dashboard', 'url' => site_url('/dashboard')],
+                ['label' => 'Data Supplier'],
+            ],
+            'suppliers'   => $builder->orderBy('id', 'DESC')->paginate(10, 'default'),
+            'pager'       => $this->supplierModel->pager,
+            'search'      => $keyword,
         ];
         return view('suppliers/index', $data);
     }
 
     public function new()
     {
-        return view('suppliers/form', ['title' => 'Tambah Supplier']);
+        return view('suppliers/form', [
+            'title'       => 'Tambah Supplier',
+            'subtitle'    => 'Daftarkan pemasok barang baru ke sistem gudang',
+            'breadcrumbs' => [
+                ['label' => 'Dashboard', 'url' => site_url('/dashboard')],
+                ['label' => 'Data Supplier', 'url' => site_url('/suppliers')],
+                ['label' => 'Tambah Supplier'],
+            ],
+        ]);
     }
 
     public function create()
@@ -64,9 +78,20 @@ class Suppliers extends BaseController
 
     public function edit($id)
     {
+        $supplier = $this->supplierModel->find($id);
+        if (!$supplier) {
+            return redirect()->to('/suppliers')->with('error', 'Data supplier tidak ditemukan.');
+        }
+
         $data = [
-            'title'    => 'Edit Supplier',
-            'supplier' => $this->supplierModel->find($id)
+            'title'       => 'Edit Supplier',
+            'subtitle'    => 'Perbarui profil pemasok, kontak PIC, atau status aktif',
+            'breadcrumbs' => [
+                ['label' => 'Dashboard', 'url' => site_url('/dashboard')],
+                ['label' => 'Data Supplier', 'url' => site_url('/suppliers')],
+                ['label' => 'Edit Supplier'],
+            ],
+            'supplier'    => $supplier,
         ];
         return view('suppliers/form', $data);
     }
