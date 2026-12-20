@@ -87,6 +87,11 @@ class Units extends BaseController
             ],
             'unit'        => $unit,
         ];
+
+        if (!$data['unit']) {
+            return redirect()->to('/units')->with('error', 'Data satuan tidak ditemukan.');
+        }
+
         return view('units/form', $data);
     }
 

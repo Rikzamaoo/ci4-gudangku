@@ -112,15 +112,87 @@ document.addEventListener('DOMContentLoaded', () => {
     onScroll();
   }
 
-  // 3. Top Progress Bar on Navigation
+  // 3. Smooth In-Shell PJAX Page Transitions & Sidebar Active Pill Glide
   const progressBar = document.getElementById('gkNavProgress');
-  document.querySelectorAll('.gk-sidebar a.nav-link').forEach((link) => {
-    link.addEventListener('click', () => {
-      if (progressBar) {
-        progressBar.classList.add('is-active');
-        progressBar.style.width = '72%';
+  const sidebarNav = document.querySelector('.gk-sidebar nav');
+  const mainContent = document.getElementById('main-content');
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let activeNavController = null;
+  let activeGlideAnim = null;
+
+  const glideSidebarActive = (prevTop, newActive) => {
+    if (prefersReducedMotion || !sidebarNav || !newActive || prevTop === null || prevTop === newActive.offsetTop) {
+      return;
+    }
+    const existingGlide = sidebarNav.querySelector('.gk-nav-glide');
+    if (existingGlide) existingGlide.remove();
+    if (activeGlideAnim) {
+      activeGlideAnim.cancel();
+      activeGlideAnim = null;
+    }
+
+    const deltaY = prevTop - newActive.offsetTop;
+    const glide = document.createElement('div');
+    glide.className = 'gk-nav-glide';
+    glide.style.top = `${newActive.offsetTop}px`;
+    glide.style.height = `${newActive.offsetHeight}px`;
+    newActive.classList.add('is-gliding-target');
+    sidebarNav.appendChild(glide);
+
+    activeGlideAnim = glide.animate(
+      [
+        { transform: `translateY(${deltaY}px)` },
+        { transform: 'translateY(0)' },
+      ],
+      { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+    );
+    activeGlideAnim.onfinish = () => {
+      newActive.classList.remove('is-gliding-target');
+      glide.remove();
+      activeGlideAnim = null;
+    };
+  };
+
+  const syncSidebarFromDoc = (doc, targetHref) => {
+    if (!sidebarNav) return;
+    const oldActive = sidebarNav.querySelector('a.nav-link.active');
+    const prevTop = oldActive ? oldActive.offsetTop : null;
+
+    const fetchedActive = doc.querySelector('.gk-sidebar a.nav-link.active');
+    const targetPath = new URL(targetHref, window.location.origin).pathname;
+
+    sidebarNav.querySelectorAll('a.nav-link').forEach((link) => {
+      link.classList.remove('active', 'is-navigating', 'is-gliding-target');
+      if (fetchedActive && link.getAttribute('href') === fetchedActive.getAttribute('href')) {
+        link.classList.add('active');
       }
     });
+
+    let newActive = sidebarNav.querySelector('a.nav-link.active');
+    if (!newActive) {
+      sidebarNav.querySelectorAll('a.nav-link').forEach((link) => {
+        if (new URL(link.href, window.location.origin).pathname === targetPath) {
+          link.classList.add('active');
+          newActive = link;
+        }
+      });
+    }
+
+    if (newActive && prevTop !== null && prevTop !== newActive.offsetTop) {
+      glideSidebarActive(prevTop, newActive);
+    }
+  };
+
+  const loadScriptOnce = (src) => new Promise((resolve, reject) => {
+    if (document.querySelector(`script[src="${src}"]`)) {
+      resolve();
+      return;
+    }
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = reject;
+    document.body.appendChild(s);
   });
 
   // 4. Anti Double-Submit Loading State for Forms

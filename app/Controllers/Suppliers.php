@@ -93,6 +93,11 @@ class Suppliers extends BaseController
             ],
             'supplier'    => $supplier,
         ];
+
+        if (!$data['supplier']) {
+            return redirect()->to('/suppliers')->with('error', 'Data supplier tidak ditemukan.');
+        }
+
         return view('suppliers/form', $data);
     }
 

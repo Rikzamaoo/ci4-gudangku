@@ -13,11 +13,11 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
 
     <link href="<?= base_url('assets/css/gudangku-tokens.css') ?>" rel="stylesheet">
-    <link href="<?= base_url('assets/css/gudangku-app.css') ?>" rel="stylesheet">
+    <link href="<?= base_url('assets/css/gudangku-app.css') ?>?v=<?= @filemtime(FCPATH . 'assets/css/gudangku-app.css') ?: '1' ?>" rel="stylesheet">
 </head>
 <body class="d-flex align-items-center justify-content-center p-3" style="min-height: 100vh;">
 
-<div class="w-100" style="max-width: 420px;">
+<div class="w-100 gk-standalone-page" style="max-width: 420px;">
     <div class="text-center mb-4">
         <div class="d-inline-flex align-items-center justify-content-center gk-brand-mark mb-3" style="width: 48px; height: 48px; border-radius: 14px; font-size: 1.4rem;">
             <i class="bi bi-box-seam-fill"></i>
@@ -131,7 +131,7 @@
     </p>
 </div>
 
-<script src="<?= base_url('assets/js/gudangku-ui.js') ?>"></script>
+<script src="<?= base_url('assets/js/gudangku-ui.js') ?>?v=<?= @filemtime(FCPATH . 'assets/js/gudangku-ui.js') ?: '1' ?>"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const toggleBtn = document.getElementById('togglePasswordBtn');

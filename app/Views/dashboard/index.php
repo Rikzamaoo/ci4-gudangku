@@ -63,7 +63,7 @@
                                 <i class="bi bi-box-arrow-in-down"></i>
                             </span>
                             <span class="gk-pill gk-pill-success">
-                                +Posted
+                                Penerimaan
                             </span>
                         </div>
                         <div class="gk-kpi-label">Barang Masuk</div>
@@ -83,8 +83,8 @@
                             <span class="gk-kpi-icon">
                                 <i class="bi bi-box-arrow-up"></i>
                             </span>
-                            <span class="gk-pill <?= ((int) $stockLow + (int) $stockOut > 0) ? 'gk-pill-warning' : 'gk-pill-neutral' ?>">
-                                <?= (int) $stockLow + (int) $stockOut ?> Kritis
+                            <span class="gk-pill gk-pill-neutral">
+                                Pengeluaran
                             </span>
                         </div>
                         <div class="gk-kpi-label">Barang Keluar</div>
@@ -112,11 +112,11 @@
 
             <div class="d-flex align-items-center gap-4 mb-3 small">
                 <span class="d-inline-flex align-items-center gap-2 text-secondary">
-                    <span class="rounded-circle d-inline-block" style="width: 10px; height: 10px; background: #E2E6F0;"></span>
+                    <span class="rounded-circle d-inline-block" style="width: 10px; height: 10px; background: var(--gk-chart-muted);"></span>
                     Barang Keluar
                 </span>
                 <span class="d-inline-flex align-items-center gap-2 text-secondary">
-                    <span class="rounded-circle d-inline-block" style="width: 10px; height: 10px; background: #3B4DF0;"></span>
+                    <span class="rounded-circle d-inline-block" style="width: 10px; height: 10px; background: var(--gk-primary);"></span>
                     Barang Masuk
                 </span>
             </div>
@@ -238,7 +238,15 @@
                                 <span class="text-secondary tabular-nums"><?= (int) $cat['product_count'] ?> SKU</span>
                             </div>
                             <div class="progress" style="height: 6px; background: var(--gk-border-subtle); border-radius: 999px;">
-                                <div class="progress-bar" role="progressbar" style="width: <?= $barPct ?>%; background: var(--gk-primary); border-radius: 999px;"></div>
+                                <div
+                                    class="progress-bar"
+                                    role="progressbar"
+                                    aria-label="Persentase produk kategori <?= esc($cat['name']) ?>"
+                                    aria-valuenow="<?= $barPct ?>"
+                                    aria-valuemin="0"
+                                    aria-valuemax="100"
+                                    style="width: <?= $barPct ?>%; background: var(--gk-primary); border-radius: 999px;"
+                                ></div>
                             </div>
                         </div>
                     <?php endforeach; ?>

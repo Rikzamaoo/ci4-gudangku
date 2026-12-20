@@ -98,6 +98,26 @@
                 >
                 <span class="gk-form-hint">Digunakan sebagai referensi nilai persediaan barang.</span>
             </div>
+            <div class="col-md-6">
+                <label for="productUnit" class="form-label small fw-semibold">Satuan <span class="text-danger">*</span></label>
+                <select
+                    id="productUnit"
+                    name="unit_id"
+                    class="form-select gk-input <?= isset($errs['unit_id']) ? 'is-invalid' : '' ?>"
+                    required
+                >
+                    <option value="">Pilih Satuan...</option>
+                    <?php foreach ($units as $unit): ?>
+                        <option value="<?= $unit['id'] ?>" <?= (old('unit_id', $product['unit_id'] ?? '') == $unit['id']) ? 'selected' : '' ?>>
+                            <?= esc($unit['name']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+                <?php if (isset($errs['unit_id'])): ?>
+                    <div class="invalid-feedback"><?= esc($errs['unit_id']) ?></div>
+                <?php endif; ?>
+            </div>
+        </div>
 
             <div class="col-12 col-md-6">
                 <label for="stockMinimum" class="gk-label">Batas Minimum Stok</label>
@@ -112,6 +132,7 @@
                 >
                 <span class="gk-form-hint">Sistem memberi peringatan Low Stock jika stok mencapai batas ini.</span>
             </div>
+        </div>
 
             <div class="col-12">
                 <label for="productDescription" class="gk-label">Deskripsi Produk</label>

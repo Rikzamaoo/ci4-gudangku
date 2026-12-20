@@ -12,6 +12,41 @@ html {
   scroll-behavior: smooth;
 }
 
+.gk-content,
+.gk-standalone-page {
+  transition: opacity 120ms var(--gk-ease-press), transform 120ms var(--gk-ease-press);
+}
+
+.gk-page-leaving {
+  opacity: 0 !important;
+  transform: translateY(-4px) !important;
+}
+
+.gk-sidebar nav {
+  position: relative;
+}
+
+.gk-nav-glide {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-radius: var(--gk-radius-nav);
+  background-color: var(--gk-primary);
+  box-shadow: var(--gk-shadow-nav);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.gk-sidebar .nav-link {
+  position: relative;
+  z-index: 1;
+}
+
+.gk-sidebar .nav-link.is-gliding-target {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
 body {
   font-family: var(--gk-font-sans);
   background-color: var(--gk-bg-canvas);
@@ -30,6 +65,12 @@ body {
 .font-mono-code {
   font-family: var(--gk-font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+/* Browser surface theming */
+::selection {
+  background-color: var(--gk-primary-soft);
+  color: var(--gk-text-primary);
 }
 
 /* Focus-visible accessibility ring */
@@ -160,6 +201,13 @@ body {
 
 .gk-sidebar .nav-link.active:hover i {
   transform: none;
+}
+
+.gk-sidebar .nav-link.is-navigating {
+  background-color: var(--gk-primary-soft);
+  color: var(--gk-primary);
+  font-weight: 600;
+  transform: translateX(3px);
 }
 
 /* Bottom Obsidian Quick Action / Role Card (DealDeck bottom card adaptation) */
@@ -488,6 +536,7 @@ body {
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.2;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
@@ -926,6 +975,7 @@ body {
   color: var(--gk-text-primary);
   padding: 10px 14px;
   font-size: 0.9rem;
+  caret-color: var(--gk-primary);
   transition: border-color var(--gk-dur-fast) ease, box-shadow var(--gk-dur-fast) ease;
 }
 
@@ -1021,6 +1071,7 @@ body {
   padding: 12px 16px;
   font-size: 0.875rem;
   animation: gk-slide-down var(--gk-dur-modal) var(--gk-ease-out);
+  transition: opacity var(--gk-dur-base) var(--gk-ease-out);
 }
 
 .gk-alert-success {
@@ -1100,6 +1151,10 @@ body {
   .gk-btn-sm,
   .gk-btn-icon {
     min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .gk-btn-icon {
@@ -1168,11 +1223,18 @@ body {
     scroll-behavior: auto !important;
   }
 
+  .gk-content,
+  .gk-standalone-page {
+    animation: none !important;
+    transition: none !important;
+  }
+
   .gk-card-interactive:hover,
   .gk-kpi-hero:hover,
   .gk-btn:active,
   .gk-circle-btn:active,
-  .gk-sidebar .nav-link:hover i {
+  .gk-sidebar .nav-link:hover i,
+  .gk-sidebar .nav-link.is-navigating {
     transform: none !important;
   }
 
