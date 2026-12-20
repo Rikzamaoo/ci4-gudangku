@@ -26,6 +26,7 @@ class Categories extends BaseController
         $data = [
             'title'       => 'Data Kategori',
             'subtitle'    => 'Kelompokkan jenis barang untuk mempermudah pencarian dan laporan stok',
+            'category'    => null,
             'breadcrumbs' => [
                 ['label' => 'Dashboard', 'url' => site_url('/dashboard')],
                 ['label' => 'Data Kategori'],
@@ -42,6 +43,7 @@ class Categories extends BaseController
         return view('categories/form', [
             'title'       => 'Tambah Kategori',
             'subtitle'    => 'Tambahkan kategori baru untuk pengelompokan produk',
+            'category'    => null,
             'breadcrumbs' => [
                 ['label' => 'Dashboard', 'url' => site_url('/dashboard')],
                 ['label' => 'Data Kategori', 'url' => site_url('/categories')],
@@ -115,6 +117,19 @@ class Categories extends BaseController
 
     public function delete($id)
     {
+        $db   = \Config\Database::connect();
+        $used = (int) $db->table('products')
+            ->where('category_id', (int) $id)
+            ->where('deleted_at', null)
+            ->countAllResults();
+
+        if ($used > 0) {
+            return redirect()->to('/categories')->with(
+                'error',
+                "Kategori tidak dapat dihapus karena masih digunakan oleh {$used} produk aktif."
+            );
+        }
+
         $this->categoryModel->delete($id);
         return redirect()->to('/categories')->with('success', 'Kategori berhasil dihapus.');
     }

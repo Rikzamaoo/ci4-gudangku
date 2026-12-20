@@ -99,21 +99,36 @@ class Dashboard extends BaseController
             ->get()
             ->getResultArray();
 
+        // Recent stock movements (for Aktivitas Terbaru card)
+        $recentMovements = [];
+        if ($db->tableExists('stock_movements')) {
+            $recentMovements = $db->table('stock_movements m')
+                ->select('m.id, m.movement_type, m.quantity, m.balance_after, m.created_at, p.code as product_code, p.name as product_name, u.code as unit_code, usr.name as user_name')
+                ->join('products p', 'p.id = m.product_id', 'left')
+                ->join('units u', 'u.id = p.unit_id', 'left')
+                ->join('users usr', 'usr.id = m.user_id', 'left')
+                ->orderBy('m.id', 'DESC')
+                ->limit(5)
+                ->get()
+                ->getResultArray();
+        }
+
         $data = [
-            'title'         => 'Dashboard Inventaris',
-            'subtitle'      => 'Ringkasan stok dan pergerakan barang gudang',
-            'totalStokUnit' => $totalStokUnit,
-            'totalProduk'   => $totalProduk,
-            'totalKat'      => $totalKat,
-            'totalSup'      => $totalSup,
-            'totalMasuk'    => $totalMasuk,
-            'totalKeluar'   => $totalKeluar,
-            'stockNormal'   => $stockNormal,
-            'stockLow'      => $stockLow,
-            'stockOut'      => $stockOut,
-            'lowStockItems' => $lowStockItems,
-            'topCategories' => $topCategories,
-            'monthlyChart'  => [
+            'title'           => 'Dashboard Inventaris',
+            'subtitle'        => 'Ringkasan stok dan pergerakan barang gudang',
+            'totalStokUnit'   => $totalStokUnit,
+            'totalProduk'     => $totalProduk,
+            'totalKat'        => $totalKat,
+            'totalSup'        => $totalSup,
+            'totalMasuk'      => $totalMasuk,
+            'totalKeluar'     => $totalKeluar,
+            'stockNormal'     => $stockNormal,
+            'stockLow'        => $stockLow,
+            'stockOut'        => $stockOut,
+            'lowStockItems'   => $lowStockItems,
+            'topCategories'   => $topCategories,
+            'recentMovements' => $recentMovements,
+            'monthlyChart'    => [
                 'labels'   => $labels,
                 'stockIn'  => $inSeries,
                 'stockOut' => $outSeries,

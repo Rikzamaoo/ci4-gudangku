@@ -27,6 +27,7 @@ class Suppliers extends BaseController
         $data = [
             'title'       => 'Data Supplier',
             'subtitle'    => 'Kelola data pemasok barang, kontak PIC, telepon, dan alamat pengiriman',
+            'supplier'    => null,
             'breadcrumbs' => [
                 ['label' => 'Dashboard', 'url' => site_url('/dashboard')],
                 ['label' => 'Data Supplier'],
@@ -43,6 +44,7 @@ class Suppliers extends BaseController
         return view('suppliers/form', [
             'title'       => 'Tambah Supplier',
             'subtitle'    => 'Daftarkan pemasok barang baru ke sistem gudang',
+            'supplier'    => null,
             'breadcrumbs' => [
                 ['label' => 'Dashboard', 'url' => site_url('/dashboard')],
                 ['label' => 'Data Supplier', 'url' => site_url('/suppliers')],
@@ -128,6 +130,20 @@ class Suppliers extends BaseController
 
     public function delete($id)
     {
+        $db   = \Config\Database::connect();
+        $used = $db->tableExists('stock_ins')
+            ? (int) $db->table('stock_ins')->where('supplier_id', (int) $id)->countAllResults()
+            : 0;
+
+        if ($used > 0) {
+            $this->supplierModel->update($id, ['is_active' => 0]);
+
+            return redirect()->to('/suppliers')->with(
+                'warning',
+                'Supplier memiliki histori transaksi barang masuk sehingga dinonaktifkan agar histori transaksi tetap terjaga.'
+            );
+        }
+
         $this->supplierModel->delete($id);
         return redirect()->to('/suppliers')->with('success', 'Supplier berhasil dihapus.');
     }

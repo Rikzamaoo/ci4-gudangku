@@ -1,7 +1,9 @@
 <?php
 namespace App\Controllers;
+use App\Libraries\InventoryConstants;
 use App\Models\ProductModel;
 use App\Models\CategoryModel;
+use App\Models\StockMovementModel;
 use App\Models\UnitModel;
 
 class Products extends BaseController
@@ -50,6 +52,7 @@ class Products extends BaseController
                 ['label' => 'Data Produk', 'url' => site_url('/products')],
                 ['label' => 'Tambah Produk'],
             ],
+            'product'     => null,
             'categories'  => $this->categoryModel->where('is_active', 1)->findAll(),
             'units'       => $this->unitModel->where('is_active', 1)->findAll(),
         ]);
@@ -138,10 +141,45 @@ class Products extends BaseController
         return redirect()->to('/products')->with('success', 'Produk berhasil diperbarui.');
     }
 
+    public function show(int $id)
+    {
+        $product = $this->productModel->findWithRelations($id);
+        if (!$product) {
+            return redirect()->to('/products')->with('error', 'Data produk tidak ditemukan.');
+        }
+
+        $movementModel = new StockMovementModel();
+
+        return view('products/show', [
+            'title'           => 'Detail Produk',
+            'subtitle'        => 'Informasi lengkap stok, harga, dan histori pergerakan barang',
+            'breadcrumbs'     => [
+                ['label' => 'Dashboard', 'url' => site_url('/dashboard')],
+                ['label' => 'Data Produk', 'url' => site_url('/products')],
+                ['label' => $product['name']],
+            ],
+            'product'         => $product,
+            'movements'       => $movementModel->getRecentByProduct($id, 10),
+            'movement_labels' => InventoryConstants::movementLabels(),
+        ]);
+    }
+
     public function delete($id)
     {
-        // Catatan: Jika produk sudah ada transaksi, seharusnya dinonaktifkan (is_active=0), bukan dihapus.
-        // Untuk saat ini kita gunakan soft delete bawaan CI4.
+        $product = $this->productModel->find($id);
+        if (!$product) {
+            return redirect()->to('/products')->with('error', 'Data produk tidak ditemukan.');
+        }
+
+        if ($this->productModel->hasTransactionHistory((int) $id)) {
+            $this->productModel->update($id, ['is_active' => InventoryConstants::STATUS_INACTIVE]);
+
+            return redirect()->to('/products')->with(
+                'warning',
+                "Produk \"{$product['name']}\" memiliki riwayat transaksi sehingga tidak dihapus permanen, melainkan dinonaktifkan (BR-08)."
+            );
+        }
+
         $this->productModel->delete($id);
         return redirect()->to('/products')->with('success', 'Produk berhasil dihapus.');
     }

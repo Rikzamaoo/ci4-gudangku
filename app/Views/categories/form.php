@@ -31,12 +31,15 @@
                     type="text"
                     id="categoryCode"
                     name="code"
-                    class="form-control gk-input font-mono-code"
+                    class="form-control gk-input font-mono-code <?= gk_invalid_class('code') ?>"
                     value="<?= esc(old('code', $category['code'] ?? '')) ?>"
                     placeholder="cth: KAT-01"
                     required
                     autofocus
                 >
+                <?php if ($err = gk_field_error('code')): ?>
+                    <div class="invalid-feedback d-block"><?= esc($err) ?></div>
+                <?php endif; ?>
             </div>
             <div class="col-12 col-sm-7">
                 <label for="categoryName" class="gk-label">
@@ -46,11 +49,14 @@
                     type="text"
                     id="categoryName"
                     name="name"
-                    class="form-control gk-input"
+                    class="form-control gk-input <?= gk_invalid_class('name') ?>"
                     value="<?= esc(old('name', $category['name'] ?? '')) ?>"
                     placeholder="cth: Elektronik & Komponen"
                     required
                 >
+                <?php if ($err = gk_field_error('name')): ?>
+                    <div class="invalid-feedback d-block"><?= esc($err) ?></div>
+                <?php endif; ?>
             </div>
 
             <div class="col-12">

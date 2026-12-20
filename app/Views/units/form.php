@@ -31,12 +31,15 @@
                     type="text"
                     id="unitCode"
                     name="code"
-                    class="form-control gk-input font-mono-code"
+                    class="form-control gk-input font-mono-code <?= gk_invalid_class('code') ?>"
                     value="<?= esc(old('code', $unit['code'] ?? '')) ?>"
                     placeholder="cth: PCS"
                     required
                     autofocus
                 >
+                <?php if ($err = gk_field_error('code')): ?>
+                    <div class="invalid-feedback d-block"><?= esc($err) ?></div>
+                <?php endif; ?>
             </div>
             <div class="col-12 col-sm-7">
                 <label for="unitName" class="gk-label">
@@ -46,11 +49,14 @@
                     type="text"
                     id="unitName"
                     name="name"
-                    class="form-control gk-input"
+                    class="form-control gk-input <?= gk_invalid_class('name') ?>"
                     value="<?= esc(old('name', $unit['name'] ?? '')) ?>"
                     placeholder="cth: Pieces"
                     required
                 >
+                <?php if ($err = gk_field_error('name')): ?>
+                    <div class="invalid-feedback d-block"><?= esc($err) ?></div>
+                <?php endif; ?>
             </div>
 
             <div class="col-12">

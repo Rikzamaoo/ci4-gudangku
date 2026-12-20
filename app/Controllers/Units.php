@@ -26,6 +26,7 @@ class Units extends BaseController
         $data = [
             'title'       => 'Data Satuan',
             'subtitle'    => 'Kelola unit pengukuran barang seperti Pcs, Box, Kg, atau Liter',
+            'unit'        => null,
             'breadcrumbs' => [
                 ['label' => 'Dashboard', 'url' => site_url('/dashboard')],
                 ['label' => 'Data Satuan'],
@@ -42,6 +43,7 @@ class Units extends BaseController
         return view('units/form', [
             'title'       => 'Tambah Satuan',
             'subtitle'    => 'Tambahkan satuan ukur baru untuk master data barang',
+            'unit'        => null,
             'breadcrumbs' => [
                 ['label' => 'Dashboard', 'url' => site_url('/dashboard')],
                 ['label' => 'Data Satuan', 'url' => site_url('/units')],
@@ -117,6 +119,19 @@ class Units extends BaseController
 
     public function delete($id)
     {
+        $db   = \Config\Database::connect();
+        $used = (int) $db->table('products')
+            ->where('unit_id', (int) $id)
+            ->where('deleted_at', null)
+            ->countAllResults();
+
+        if ($used > 0) {
+            return redirect()->to('/units')->with(
+                'error',
+                "Satuan tidak dapat dihapus karena masih digunakan oleh {$used} produk aktif."
+            );
+        }
+
         $this->unitModel->delete($id);
         return redirect()->to('/units')->with('success', 'Satuan berhasil dihapus.');
     }

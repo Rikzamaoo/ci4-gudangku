@@ -96,7 +96,9 @@
                                 <span class="gk-code-pill"><?= esc($row['code']) ?></span>
                             </td>
                             <td>
-                                <div class="fw-semibold text-dark"><?= esc($row['name']) ?></div>
+                                <a href="<?= site_url('/products/show/' . $row['id']) ?>" class="fw-semibold text-dark text-decoration-none">
+                                    <?= esc($row['name']) ?>
+                                </a>
                                 <?php if (! empty($row['description'])): ?>
                                     <div class="text-muted small text-truncate" style="max-width: 280px;">
                                         <?= esc($row['description']) ?>
@@ -143,6 +145,14 @@
                             <?php if (is_admin()): ?>
                                 <td class="text-end">
                                     <div class="gk-table-actions">
+                                        <a
+                                            href="<?= site_url('/products/show/' . $row['id']) ?>"
+                                            class="gk-btn-icon"
+                                            title="Detail produk <?= esc($row['name']) ?>"
+                                            aria-label="Detail produk <?= esc($row['name']) ?>"
+                                        >
+                                            <i class="bi bi-eye" aria-hidden="true"></i>
+                                        </a>
                                         <a
                                             href="<?= site_url('/products/edit/' . $row['id']) ?>"
                                             class="gk-btn-icon"
