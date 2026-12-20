@@ -70,3 +70,29 @@ if (! function_exists('gk_pagination_info')) {
         ];
     }
 }
+
+if (! function_exists('gk_field_error')) {
+    /**
+     * Ambil pesan error validasi spesifik per field dari flashdata 'errors'.
+     */
+    function gk_field_error(string $field): string
+    {
+        $errors = session()->getFlashdata('errors');
+        if (! is_array($errors) || ! isset($errors[$field])) {
+            return '';
+        }
+
+        return (string) $errors[$field];
+    }
+}
+
+if (! function_exists('gk_invalid_class')) {
+    /**
+     * Kembalikan class 'is-invalid' jika field memiliki error validasi.
+     */
+    function gk_invalid_class(string $field): string
+    {
+        return gk_field_error($field) !== '' ? 'is-invalid' : '';
+    }
+}
+

@@ -1,9 +1,16 @@
 <?php
+
 namespace App\Models;
+
+use App\Libraries\InventoryConstants;
 use CodeIgniter\Model;
 
 class ProductModel extends Model
 {
+    public const STATUS_NORMAL = InventoryConstants::STOCK_NORMAL;
+    public const STATUS_LOW    = InventoryConstants::STOCK_LOW;
+    public const STATUS_OUT    = InventoryConstants::STOCK_OUT;
+
     protected $table            = 'products';
     protected $primaryKey       = 'id';
     protected $useAutoIncrement = true;
@@ -15,36 +22,77 @@ class ProductModel extends Model
     protected $updatedField     = 'updated_at';
     protected $deletedField     = 'deleted_at';
 
-    // Fungsi bantuan untuk mengambil produk beserta nama kategori dan satuannya
-    public function getProductsWithRelations($keyword = null, $category_id = null, $stock_status = null)
+    public static function determineStockStatus(int $stock, int $minimum): string
     {
-        $builder = $this->select('products.*, categories.name as category_name, units.name as unit_name, units.code as unit_code')
-                        ->join('categories', 'categories.id = products.category_id', 'left')
-                        ->join('units', 'units.id = products.unit_id', 'left');
+        if ($stock <= 0) {
+            return self::STATUS_OUT;
+        }
+        if ($stock <= $minimum) {
+            return self::STATUS_LOW;
+        }
 
-        if ($keyword) {
+        return self::STATUS_NORMAL;
+    }
+
+    /**
+     * Ambil produk terpaginasi beserta relasi kategori dan satuan.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getProductsWithRelations(?string $keyword = null, $category_id = null, ?string $stock_status = null, int $perPage = 10): array
+    {
+        $productsTable = $this->db->prefixTable('products');
+        $builder = $this->select('products.*, categories.name as category_name, units.name as unit_name, units.code as unit_code')
+            ->join('categories', 'categories.id = products.category_id', 'left')
+            ->join('units', 'units.id = products.unit_id', 'left');
+
+        if ($keyword !== null && trim($keyword) !== '') {
+            $term = trim($keyword);
             $builder->groupStart()
-                    ->like('products.name', $keyword)
-                    ->orLike('products.code', $keyword)
-                    ->groupEnd();
+                ->like('products.name', $term)
+                ->orLike('products.code', $term)
+                ->groupEnd();
         }
 
         if ($category_id) {
-            $builder->where('products.category_id', $category_id);
+            $builder->where('products.category_id', (int) $category_id);
         }
 
-        $productsTable = $this->db->prefixTable('products');
-
-        if ($stock_status === 'normal') {
+        if ($stock_status === self::STATUS_NORMAL) {
             $builder->where("{$productsTable}.stock > {$productsTable}.stock_minimum", null, false);
-        } elseif ($stock_status === 'low') {
+        } elseif ($stock_status === self::STATUS_LOW) {
             $builder->where('products.stock >', 0)
-                    ->where("{$productsTable}.stock <= {$productsTable}.stock_minimum", null, false);
-        } elseif ($stock_status === 'out') {
+                ->where("{$productsTable}.stock <= {$productsTable}.stock_minimum", null, false);
+        } elseif ($stock_status === self::STATUS_OUT) {
             $builder->where('products.stock <=', 0);
         }
 
-        // Urutkan berdasarkan yang terbaru
-        return $builder->orderBy('products.id', 'DESC')->paginate(10, 'default');
+        return $builder->orderBy('products.id', 'DESC')->paginate($perPage, 'default');
+    }
+
+    public function findWithRelations(int $id): ?array
+    {
+        $row = $this->select('products.*, categories.name as category_name, units.name as unit_name, units.code as unit_code')
+            ->join('categories', 'categories.id = products.category_id', 'left')
+            ->join('units', 'units.id = products.unit_id', 'left')
+            ->where('products.id', $id)
+            ->first();
+
+        return is_array($row) ? $row : null;
+    }
+
+    public function hasTransactionHistory(int $productId): bool
+    {
+        $tables = ['stock_in_items', 'stock_out_items', 'stock_movements', 'stock_adjustments'];
+        foreach ($tables as $tbl) {
+            if ($this->db->tableExists($tbl)) {
+                $count = (int) $this->db->table($tbl)->where('product_id', $productId)->countAllResults();
+                if ($count > 0) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 }

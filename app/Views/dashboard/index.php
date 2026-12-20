@@ -262,6 +262,69 @@
     </div>
 </div>
 
+<!-- Aktivitas Terbaru -->
+<div class="gk-card mt-3">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+            <h2 class="h6 fw-bold mb-1">Aktivitas Pergerakan Stok Terbaru</h2>
+            <p class="small text-secondary mb-0">5 mutasi stok terakhir dari transaksi masuk, keluar, reversal, dan adjustment</p>
+        </div>
+        <a href="<?= site_url('/stock/history') ?>" class="gk-btn gk-btn-subtle gk-btn-sm">
+            <span>Semua Riwayat</span>
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </a>
+    </div>
+
+    <?php if (! empty($recentMovements)): ?>
+        <?php $mvLabels = \App\Libraries\InventoryConstants::movementLabels(); ?>
+        <div class="table-responsive">
+            <table class="table gk-table align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Waktu</th>
+                        <th scope="col">Barang</th>
+                        <th scope="col">Jenis</th>
+                        <th scope="col" class="text-end">Perubahan</th>
+                        <th scope="col" class="text-end">Saldo Akhir</th>
+                        <th scope="col">Petugas</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($recentMovements as $mv): ?>
+                        <?php
+                            $mType  = (string) $mv['movement_type'];
+                            $isPlus = in_array($mType, ['in', 'reversal_out', 'opening', 'adjustment_in'], true);
+                            $label  = $mvLabels[$mType] ?? $mType;
+                        ?>
+                        <tr>
+                            <td class="tabular-nums small text-nowrap"><?= date('d/m/Y H:i', strtotime((string) $mv['created_at'])) ?></td>
+                            <td>
+                                <span class="fw-semibold"><?= esc($mv['product_name'] ?? '-') ?></span>
+                                <span class="text-muted font-mono-code small ms-1"><?= esc($mv['product_code'] ?? '') ?></span>
+                            </td>
+                            <td>
+                                <span class="gk-pill <?= $isPlus ? 'gk-pill-success' : 'gk-pill-warning' ?>"><?= esc($label) ?></span>
+                            </td>
+                            <td class="text-end tabular-nums fw-bold text-nowrap" style="color: <?= $isPlus ? 'var(--gk-success)' : 'var(--gk-danger)' ?>;">
+                                <?= $isPlus ? '+' : '-' ?><?= number_format((int) $mv['quantity'], 0, ',', '.') ?>
+                                <span class="fw-normal text-muted small"><?= esc($mv['unit_code'] ?? '') ?></span>
+                            </td>
+                            <td class="text-end tabular-nums fw-semibold"><?= number_format((int) $mv['balance_after'], 0, ',', '.') ?></td>
+                            <td class="small text-secondary"><?= esc($mv['user_name'] ?? '-') ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php else: ?>
+        <?= view('layouts/partials/empty_state', [
+            'emptyIcon'  => 'bi-clock-history',
+            'emptyTitle' => 'Belum ada aktivitas stok',
+            'emptyDesc'  => 'Aktivitas akan muncul otomatis setelah ada transaksi barang masuk, keluar, atau penyesuaian stok.',
+        ], ['saveData' => false]) ?>
+    <?php endif; ?>
+</div>
+
 <!-- Chart Data Payloads -->
 <script type="application/json" id="gkChartData"><?= json_encode($monthlyChart) ?></script>
 <script type="application/json" id="gkRadialData"><?= json_encode([

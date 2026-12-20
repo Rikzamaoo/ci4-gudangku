@@ -7,20 +7,12 @@ class CreateStockInItemsTable extends Migration
     public function up()
     {
         $this->forge->addField([
-<<<<<<< Updated upstream
-            'id'          => ['type'=>'INT','constraint'=>11,'unsigned'=>true,'auto_increment'=>true],
-            'stock_in_id' => ['type'=>'INT','constraint'=>11,'unsigned'=>true],
-            'product_id'  => ['type'=>'INT','constraint'=>11,'unsigned'=>true],
-            'quantity'    => ['type'=>'INT','constraint'=>11],
-            'created_at'  => ['type'=>'DATETIME','null'=>true],
-=======
             'id'             => ['type'=>'INT','constraint'=>11,'unsigned'=>true,'auto_increment'=>true],
             'stock_in_id'    => ['type'=>'INT','constraint'=>11,'unsigned'=>true],
             'product_id'     => ['type'=>'INT','constraint'=>11,'unsigned'=>true],
             'quantity'       => ['type'=>'INT','constraint'=>11],
             'purchase_price' => ['type'=>'DECIMAL','constraint'=>'15,2','default'=>0],
             'created_at'     => ['type'=>'DATETIME','null'=>true],
->>>>>>> Stashed changes
         ]);
         $this->forge->addKey('id', true);
         $this->forge->addKey('stock_in_id');
@@ -29,9 +21,9 @@ class CreateStockInItemsTable extends Migration
         $this->forge->addForeignKey('product_id','products','id','RESTRICT','CASCADE');
         $this->forge->createTable('stock_in_items');
     }
-    public function down() { $this->forge->dropTable('stock_in_items'); }
-<<<<<<< Updated upstream
+
+    public function down()
+    {
+        $this->forge->dropTable('stock_in_items');
+    }
 }
-=======
-}
->>>>>>> Stashed changes

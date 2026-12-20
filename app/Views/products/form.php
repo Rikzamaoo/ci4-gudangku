@@ -31,12 +31,15 @@
                     type="text"
                     id="productCode"
                     name="code"
-                    class="form-control gk-input font-mono-code"
+                    class="form-control gk-input font-mono-code <?= gk_invalid_class('code') ?>"
                     value="<?= esc(old('code', $product['code'] ?? '')) ?>"
                     placeholder="cth: BRG-001"
                     required
                     autofocus
                 >
+                <?php if ($err = gk_field_error('code')): ?>
+                    <div class="invalid-feedback d-block"><?= esc($err) ?></div>
+                <?php endif; ?>
             </div>
             <div class="col-12 col-md-8">
                 <label for="productName" class="gk-label">
@@ -46,18 +49,21 @@
                     type="text"
                     id="productName"
                     name="name"
-                    class="form-control gk-input"
+                    class="form-control gk-input <?= gk_invalid_class('name') ?>"
                     value="<?= esc(old('name', $product['name'] ?? '')) ?>"
                     placeholder="Masukkan nama barang lengkap"
                     required
                 >
+                <?php if ($err = gk_field_error('name')): ?>
+                    <div class="invalid-feedback d-block"><?= esc($err) ?></div>
+                <?php endif; ?>
             </div>
 
             <div class="col-12 col-md-6">
                 <label for="productCategory" class="gk-label">
                     Kategori <span class="text-danger">*</span>
                 </label>
-                <select id="productCategory" name="category_id" class="form-select gk-select" required>
+                <select id="productCategory" name="category_id" class="form-select gk-select <?= gk_invalid_class('category_id') ?>" required>
                     <option value="">Pilih Kategori...</option>
                     <?php foreach ($categories as $cat): ?>
                         <option value="<?= (int) $cat['id'] ?>" <?= ((string) old('category_id', $product['category_id'] ?? '') === (string) $cat['id']) ? 'selected' : '' ?>>
@@ -65,13 +71,16 @@
                         </option>
                     <?php endforeach; ?>
                 </select>
+                <?php if ($err = gk_field_error('category_id')): ?>
+                    <div class="invalid-feedback d-block"><?= esc($err) ?></div>
+                <?php endif; ?>
             </div>
 
             <div class="col-12 col-md-6">
                 <label for="productUnit" class="gk-label">
                     Satuan <span class="text-danger">*</span>
                 </label>
-                <select id="productUnit" name="unit_id" class="form-select gk-select" required>
+                <select id="productUnit" name="unit_id" class="form-select gk-select <?= gk_invalid_class('unit_id') ?>" required>
                     <option value="">Pilih Satuan...</option>
                     <?php foreach ($units as $unit): ?>
                         <option value="<?= (int) $unit['id'] ?>" <?= ((string) old('unit_id', $product['unit_id'] ?? '') === (string) $unit['id']) ? 'selected' : '' ?>>
@@ -79,6 +88,9 @@
                         </option>
                     <?php endforeach; ?>
                 </select>
+                <?php if ($err = gk_field_error('unit_id')): ?>
+                    <div class="invalid-feedback d-block"><?= esc($err) ?></div>
+                <?php endif; ?>
             </div>
         </div>
 
@@ -91,33 +103,16 @@
                     type="number"
                     id="purchasePrice"
                     name="purchase_price"
-                    class="form-control gk-input tabular-nums"
+                    class="form-control gk-input tabular-nums <?= gk_invalid_class('purchase_price') ?>"
                     value="<?= esc(old('purchase_price', $product['purchase_price'] ?? '0')) ?>"
                     min="0"
                     step="1"
                 >
+                <?php if ($err = gk_field_error('purchase_price')): ?>
+                    <div class="invalid-feedback d-block"><?= esc($err) ?></div>
+                <?php endif; ?>
                 <span class="gk-form-hint">Digunakan sebagai referensi nilai persediaan barang.</span>
             </div>
-            <div class="col-md-6">
-                <label for="productUnit" class="form-label small fw-semibold">Satuan <span class="text-danger">*</span></label>
-                <select
-                    id="productUnit"
-                    name="unit_id"
-                    class="form-select gk-input <?= isset($errs['unit_id']) ? 'is-invalid' : '' ?>"
-                    required
-                >
-                    <option value="">Pilih Satuan...</option>
-                    <?php foreach ($units as $unit): ?>
-                        <option value="<?= $unit['id'] ?>" <?= (old('unit_id', $product['unit_id'] ?? '') == $unit['id']) ? 'selected' : '' ?>>
-                            <?= esc($unit['name']) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-                <?php if (isset($errs['unit_id'])): ?>
-                    <div class="invalid-feedback"><?= esc($errs['unit_id']) ?></div>
-                <?php endif; ?>
-            </div>
-        </div>
 
             <div class="col-12 col-md-6">
                 <label for="stockMinimum" class="gk-label">Batas Minimum Stok</label>
@@ -125,14 +120,16 @@
                     type="number"
                     id="stockMinimum"
                     name="stock_minimum"
-                    class="form-control gk-input tabular-nums"
+                    class="form-control gk-input tabular-nums <?= gk_invalid_class('stock_minimum') ?>"
                     value="<?= esc(old('stock_minimum', $product['stock_minimum'] ?? '0')) ?>"
                     min="0"
                     step="1"
                 >
+                <?php if ($err = gk_field_error('stock_minimum')): ?>
+                    <div class="invalid-feedback d-block"><?= esc($err) ?></div>
+                <?php endif; ?>
                 <span class="gk-form-hint">Sistem memberi peringatan Low Stock jika stok mencapai batas ini.</span>
             </div>
-        </div>
 
             <div class="col-12">
                 <label for="productDescription" class="gk-label">Deskripsi Produk</label>

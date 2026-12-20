@@ -94,11 +94,11 @@
                 <div class="gk-obsidian-title mt-2">Aksi Cepat Gudang</div>
                 <div class="gk-obsidian-desc">Catat pergerakan barang masuk &amp; keluar secara langsung.</div>
                 <div class="d-flex gap-2">
-                    <a href="<?= site_url('/stock-in') ?>" class="gk-btn gk-btn-primary gk-btn-sm flex-fill px-2">
+                    <a href="<?= site_url('/stock-in/new') ?>" class="gk-btn gk-btn-primary gk-btn-sm flex-fill px-2">
                         <i class="bi bi-box-arrow-in-down"></i>
                         <span>Masuk</span>
                     </a>
-                    <a href="<?= site_url('/stock-out') ?>" class="gk-btn gk-btn-sm flex-fill px-2" style="background: rgba(255,255,255,0.12); color: #fff;">
+                    <a href="<?= site_url('/stock-out/new') ?>" class="gk-btn gk-btn-sm flex-fill px-2" style="background: rgba(255,255,255,0.12); color: #fff;">
                         <i class="bi bi-box-arrow-up"></i>
                         <span>Keluar</span>
                     </a>
@@ -224,6 +224,12 @@
                         </li>
                         <li><hr class="dropdown-divider my-1"></li>
                         <li>
+                            <a class="dropdown-item rounded-3 small py-2 d-flex align-items-center gap-2" href="<?= site_url('/profile') ?>">
+                                <i class="bi bi-person-circle"></i>
+                                <span>Profil Saya</span>
+                            </a>
+                        </li>
+                        <li>
                             <a class="dropdown-item rounded-3 small py-2 text-danger d-flex align-items-center gap-2" href="<?= site_url('/logout') ?>">
                                 <i class="bi bi-box-arrow-right"></i>
                                 <span>Logout</span>
@@ -286,18 +292,6 @@
                         <span class="d-flex align-items-center gap-2"><i class="bi bi-truck" style="color: var(--gk-primary);" aria-hidden="true"></i> Data Supplier</span>
                         <span class="text-muted small">Master Data</span>
                     </a>
-                    <a href="<?= site_url('/categories') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
-                        <span class="d-flex align-items-center gap-2"><i class="bi bi-tags text-primary"></i> Kategori</span>
-                        <span class="text-muted small">Master</span>
-                    </a>
-                    <a href="<?= site_url('/units') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
-                        <span class="d-flex align-items-center gap-2"><i class="bi bi-rulers text-primary"></i> Satuan</span>
-                        <span class="text-muted small">Master</span>
-                    </a>
-                    <a href="<?= site_url('/suppliers') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
-                        <span class="d-flex align-items-center gap-2"><i class="bi bi-truck text-primary"></i> Supplier</span>
-                        <span class="text-muted small">Master</span>
-                    </a>
                     <a href="<?= site_url('/stock-in') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
                         <span class="d-flex align-items-center gap-2"><i class="bi bi-box-arrow-in-down" style="color: var(--gk-primary);" aria-hidden="true"></i> Barang Masuk</span>
                         <span class="text-muted small">Transaksi</span>
@@ -310,6 +304,16 @@
                         <span class="d-flex align-items-center gap-2"><i class="bi bi-activity" style="color: var(--gk-primary);" aria-hidden="true"></i> Monitoring Stok</span>
                         <span class="text-muted small">Monitoring</span>
                     </a>
+                    <a href="<?= site_url('/stock/history') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
+                        <span class="d-flex align-items-center gap-2"><i class="bi bi-clock-history" style="color: var(--gk-primary);" aria-hidden="true"></i> Riwayat Pergerakan Stok</span>
+                        <span class="text-muted small">Monitoring</span>
+                    </a>
+                    <?php if (function_exists('is_admin') && is_admin()): ?>
+                        <a href="<?= site_url('/stock/adjustments') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
+                            <span class="d-flex align-items-center gap-2"><i class="bi bi-sliders" style="color: var(--gk-primary);" aria-hidden="true"></i> Penyesuaian Stok</span>
+                            <span class="text-muted small">Monitoring</span>
+                        </a>
+                    <?php endif; ?>
                     <a href="<?= site_url('/reports') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
                         <span class="d-flex align-items-center gap-2"><i class="bi bi-file-earmark-bar-graph" style="color: var(--gk-primary);" aria-hidden="true"></i> Laporan Inventaris</span>
                         <span class="text-muted small">Laporan</span>
@@ -320,6 +324,10 @@
                             <span class="text-muted small">Sistem</span>
                         </a>
                     <?php endif; ?>
+                    <a href="<?= site_url('/profile') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
+                        <span class="d-flex align-items-center gap-2"><i class="bi bi-person-circle" style="color: var(--gk-primary);" aria-hidden="true"></i> Profil Saya</span>
+                        <span class="text-muted small">Akun</span>
+                    </a>
                 </div>
                 <div id="gkQuickSearchEmpty" class="text-center text-muted small py-4 d-none">
                     Modul tidak ditemukan. Coba kata kunci lain.
@@ -349,39 +357,6 @@
                     <button type="button" class="gk-btn gk-btn-outline gk-btn-sm" data-bs-dismiss="modal">Batal</button>
                     <button type="button" class="gk-btn gk-btn-danger gk-btn-sm" id="gkConfirmAcceptBtn">Ya, Hapus</button>
                 </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Shared Delete Confirmation Modal -->
-<div class="modal fade" id="gkDeleteModal" tabindex="-1" aria-labelledby="gkDeleteModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" style="max-width: 420px;">
-        <div class="modal-content border-0 shadow-lg" style="border-radius: 18px;">
-            <div class="modal-body p-4">
-                <div class="d-flex align-items-center gap-3 mb-3">
-                    <span class="gk-kpi-icon" style="background: var(--gk-danger-bg); color: var(--gk-danger); flex-shrink: 0;">
-                        <i class="bi bi-exclamation-triangle-fill"></i>
-                    </span>
-                    <div>
-                        <h2 id="gkDeleteModalLabel" class="h6 fw-bold mb-0">Konfirmasi Hapus Data</h2>
-                        <p class="small text-secondary mb-0">Tindakan ini tidak dapat dibatalkan langsung.</p>
-                    </div>
-                </div>
-                <p class="small mb-2">
-                    Anda yakin ingin menghapus <strong id="gkDeleteItemName">item ini</strong>?
-                </p>
-                <p id="gkDeleteItemHint" class="small text-secondary bg-light rounded-3 p-2 mb-3 d-none"></p>
-                <form id="gkDeleteForm" method="post" action="" data-gk-submit>
-                    <?= csrf_field() ?>
-                    <div class="d-flex justify-content-end gap-2">
-                        <button type="button" class="gk-btn gk-btn-subtle gk-btn-sm" data-bs-dismiss="modal">Batal</button>
-                        <button type="submit" class="gk-btn gk-btn-danger gk-btn-sm" data-loading-text="Menghapus...">
-                            <i class="bi bi-trash"></i>
-                            <span>Ya, Hapus</span>
-                        </button>
-                    </div>
-                </form>
             </div>
         </div>
     </div>
