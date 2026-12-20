@@ -1,152 +1,201 @@
 <?= $this->extend('layouts/main') ?>
 <?= $this->section('content') ?>
 
-<div class="gk-card">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <form method="get" class="d-flex flex-wrap align-items-center gap-2 flex-grow-1">
-            <input
-                type="text"
-                name="search"
-                class="form-control gk-input"
-                placeholder="Cari kode SKU atau nama barang..."
-                aria-label="Cari kode SKU atau nama barang"
-                value="<?= esc($search) ?>"
-                style="max-width: 260px;"
-            >
+<?php
+    $hasFilter = ! empty($search) || ! empty($category_filter) || ! empty($stock_status_filter);
+    $stockStatusFilter = $stock_status_filter ?? '';
+?>
 
-            <select name="category" class="form-select gk-input" aria-label="Filter kategori" style="max-width: 190px;">
+<div class="gk-card">
+    <div class="gk-table-toolbar">
+        <form method="get" action="<?= site_url('/products') ?>" class="gk-table-filters">
+            <div class="gk-input-icon">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input
+                    type="text"
+                    name="search"
+                    class="form-control gk-input"
+                    placeholder="Cari SKU atau nama produk..."
+                    value="<?= esc($search ?? '') ?>"
+                    aria-label="Cari kode SKU atau nama produk"
+                >
+            </div>
+
+            <select name="category" class="gk-filter-select" style="min-height: 44px;" aria-label="Filter kategori">
                 <option value="">Semua Kategori</option>
                 <?php foreach ($categories as $cat): ?>
-                    <option value="<?= $cat['id'] ?>" <?= ($category_filter == $cat['id']) ? 'selected' : '' ?>>
+                    <option value="<?= (int) $cat['id'] ?>" <?= ((string) ($category_filter ?? '') === (string) $cat['id']) ? 'selected' : '' ?>>
                         <?= esc($cat['name']) ?>
                     </option>
                 <?php endforeach; ?>
             </select>
 
-            <select name="stock_status" class="form-select gk-input" aria-label="Filter status stok" style="max-width: 175px;">
-                <option value="">Semua Status Stok</option>
-                <option value="normal" <?= (($stock_filter ?? '') === 'normal') ? 'selected' : '' ?>>Stok Normal</option>
-                <option value="low" <?= (($stock_filter ?? '') === 'low') ? 'selected' : '' ?>>Stok Menipis</option>
-                <option value="out" <?= (($stock_filter ?? '') === 'out') ? 'selected' : '' ?>>Stok Habis</option>
+            <select name="stock_status" class="gk-filter-select" style="min-height: 44px;" aria-label="Filter kondisi stok">
+                <option value="">Semua Kondisi Stok</option>
+                <option value="normal" <?= ($stockStatusFilter === 'normal') ? 'selected' : '' ?>>Stok Normal</option>
+                <option value="low" <?= ($stockStatusFilter === 'low') ? 'selected' : '' ?>>Low Stock</option>
+                <option value="out" <?= ($stockStatusFilter === 'out') ? 'selected' : '' ?>>Out of Stock</option>
             </select>
 
             <button type="submit" class="gk-btn gk-btn-subtle">
-                <i class="bi bi-funnel"></i>
+                <i class="bi bi-funnel" aria-hidden="true"></i>
                 <span>Filter</span>
             </button>
 
-            <?php if ($search || $category_filter || !empty($stock_filter)): ?>
-                <a href="<?= site_url('/products') ?>" class="gk-btn gk-btn-subtle">Reset</a>
+            <?php if ($hasFilter): ?>
+                <a href="<?= site_url('/products') ?>" class="gk-btn gk-btn-outline">
+                    <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                    <span>Reset</span>
+                </a>
             <?php endif; ?>
         </form>
 
         <?php if (is_admin()): ?>
             <a href="<?= site_url('/products/new') ?>" class="gk-btn gk-btn-primary">
-                <i class="bi bi-plus-lg"></i>
-                <span>Tambah Barang</span>
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                <span>Tambah Produk</span>
             </a>
         <?php endif; ?>
     </div>
 
-    <div class="table-responsive">
-        <table class="table gk-table align-middle">
-            <thead>
-                <tr>
-                    <th>Kode SKU</th>
-                    <th>Nama Barang</th>
-                    <th>Kategori / Satuan</th>
-                    <th>Stok Saat Ini</th>
-                    <th>Status</th>
-                    <?php if (is_admin()): ?>
-                        <th class="text-end" style="width: 120px;">Aksi</th>
-                    <?php endif; ?>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($products as $row): ?>
+    <?php if (! empty($products)): ?>
+        <div class="table-responsive">
+            <table class="table gk-table align-middle">
+                <thead>
                     <tr>
-                        <td>
-                            <span class="gk-pill gk-pill-neutral font-mono-code"><?= esc($row['code']) ?></span>
-                        </td>
-                        <td>
-                            <div class="fw-semibold"><?= esc($row['name']) ?></div>
-                            <?php if ((int) $row['stock'] <= 0): ?>
-                                <span class="gk-pill gk-pill-danger mt-1">
-                                    <i class="bi bi-x-circle"></i> Stok Habis
-                                </span>
-                            <?php elseif ((int) $row['stock'] <= (int) $row['stock_minimum']): ?>
-                                <span class="gk-pill gk-pill-warning mt-1">
-                                    <i class="bi bi-exclamation-triangle"></i> Stok Menipis
-                                </span>
-                            <?php endif; ?>
-                        </td>
-                        <td>
-                            <div><?= esc($row['category_name'] ?? '-') ?></div>
-                            <div class="small text-secondary"><?= esc($row['unit_name'] ?? '-') ?></div>
-                        </td>
-                        <td class="tabular-nums">
-                            <div class="fw-bold fs-6 <?= ((int) $row['stock'] <= (int) $row['stock_minimum']) ? 'text-danger' : '' ?>">
-                                <?= number_format((int) $row['stock'], 0, ',', '.') ?>
-                            </div>
-                            <div class="small text-secondary">Min: <?= number_format((int) $row['stock_minimum'], 0, ',', '.') ?></div>
-                        </td>
-                        <td>
-                            <?php if ($row['is_active']): ?>
-                                <span class="gk-pill gk-pill-success">Aktif</span>
-                            <?php else: ?>
-                                <span class="gk-pill gk-pill-danger">Nonaktif</span>
-                            <?php endif; ?>
-                        </td>
+                        <th scope="col">SKU</th>
+                        <th scope="col">Nama Produk</th>
+                        <th scope="col">Kategori &amp; Satuan</th>
+                        <th scope="col" class="text-end">Harga Beli</th>
+                        <th scope="col">Stok Saat Ini</th>
+                        <th scope="col">Status</th>
                         <?php if (is_admin()): ?>
-                            <td class="text-end">
-                                <div class="d-inline-flex gap-2">
-                                    <a
-                                        href="<?= site_url('/products/edit/' . $row['id']) ?>"
-                                        class="gk-btn gk-btn-subtle gk-btn-icon"
-                                        aria-label="Edit <?= esc($row['name']) ?>"
-                                        title="Edit <?= esc($row['name']) ?>"
-                                    >
-                                        <i class="bi bi-pencil"></i>
-                                    </a>
-                                    <button
-                                        type="button"
-                                        class="gk-btn gk-btn-danger-subtle gk-btn-icon"
-                                        data-gk-delete
-                                        data-delete-url="<?= site_url('/products/delete/' . $row['id']) ?>"
-                                        data-delete-name="<?= esc($row['name']) ?>"
-                                        data-delete-hint="Barang yang sudah memiliki riwayat transaksi sebaiknya dinonaktifkan melalui menu Edit agar histori tetap terjaga."
-                                        aria-label="Hapus <?= esc($row['name']) ?>"
-                                        title="Hapus <?= esc($row['name']) ?>"
-                                    >
-                                        <i class="bi bi-trash"></i>
-                                    </button>
-                                </div>
-                            </td>
+                            <th scope="col" class="text-end" style="width: 112px;">Aksi</th>
                         <?php endif; ?>
                     </tr>
-                <?php endforeach; ?>
-
-                <?php if (empty($products)): ?>
-                    <tr>
-                        <td colspan="<?= is_admin() ? 6 : 5 ?>" class="text-center py-5 text-secondary">
-                            <div class="mb-2"><i class="bi bi-box-seam fs-3 text-muted"></i></div>
-                            <div class="fw-semibold">Data barang tidak ditemukan</div>
-                            <div class="small">Coba ubah kata kunci pencarian atau tambah barang baru.</div>
-                        </td>
-                    </tr>
-                <?php endif; ?>
-            </tbody>
-        </table>
-    </div>
-
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 pt-2 border-top" style="border-color: var(--gk-border-subtle) !important;">
-        <div class="small text-secondary tabular-nums">
-            Menampilkan <?= count($products) ?> dari <?= number_format((int) $pager->getTotal(), 0, ',', '.') ?> barang
+                </thead>
+                <tbody>
+                    <?php foreach ($products as $row): ?>
+                        <?php
+                            $stock    = (int) $row['stock'];
+                            $stockMin = (int) $row['stock_minimum'];
+                            $unitLabel = $row['unit_code'] ?? $row['unit_name'] ?? '';
+                            if ($stock <= 0) {
+                                $stockPillClass = 'gk-pill-danger';
+                                $stockLabel     = 'Out of Stock';
+                            } elseif ($stock <= $stockMin) {
+                                $stockPillClass = 'gk-pill-warning';
+                                $stockLabel     = 'Low Stock';
+                            } else {
+                                $stockPillClass = 'gk-pill-success';
+                                $stockLabel     = 'Normal';
+                            }
+                        ?>
+                        <tr>
+                            <td>
+                                <span class="gk-code-pill"><?= esc($row['code']) ?></span>
+                            </td>
+                            <td>
+                                <div class="fw-semibold text-dark"><?= esc($row['name']) ?></div>
+                                <?php if (! empty($row['description'])): ?>
+                                    <div class="text-muted small text-truncate" style="max-width: 280px;">
+                                        <?= esc($row['description']) ?>
+                                    </div>
+                                <?php endif; ?>
+                            </td>
+                            <td>
+                                <div class="fw-medium"><?= esc($row['category_name'] ?? '-') ?></div>
+                                <div class="text-muted small"><?= esc($row['unit_name'] ?? '-') ?></div>
+                            </td>
+                            <td class="text-end tabular-nums fw-medium text-nowrap">
+                                <?= gk_format_rupiah($row['purchase_price'] ?? 0) ?>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <span class="fw-bold tabular-nums" style="font-size: 1rem;">
+                                        <?= number_format($stock, 0, ',', '.') ?>
+                                    </span>
+                                    <?php if ($unitLabel !== ''): ?>
+                                        <span class="text-muted small"><?= esc($unitLabel) ?></span>
+                                    <?php endif; ?>
+                                    <span class="gk-pill <?= $stockPillClass ?>">
+                                        <span class="gk-pill-dot" aria-hidden="true"></span>
+                                        <?= $stockLabel ?>
+                                    </span>
+                                </div>
+                                <div class="text-muted tabular-nums" style="font-size: 0.74rem;">
+                                    Min: <?= number_format($stockMin, 0, ',', '.') ?>
+                                </div>
+                            </td>
+                            <td>
+                                <?php if (! empty($row['is_active'])): ?>
+                                    <span class="gk-pill gk-pill-success">
+                                        <span class="gk-pill-dot" aria-hidden="true"></span>
+                                        Aktif
+                                    </span>
+                                <?php else: ?>
+                                    <span class="gk-pill gk-pill-neutral">
+                                        <span class="gk-pill-dot" aria-hidden="true"></span>
+                                        Nonaktif
+                                    </span>
+                                <?php endif; ?>
+                            </td>
+                            <?php if (is_admin()): ?>
+                                <td class="text-end">
+                                    <div class="gk-table-actions">
+                                        <a
+                                            href="<?= site_url('/products/edit/' . $row['id']) ?>"
+                                            class="gk-btn-icon"
+                                            title="Edit produk <?= esc($row['name']) ?>"
+                                            aria-label="Edit produk <?= esc($row['name']) ?>"
+                                        >
+                                            <i class="bi bi-pencil" aria-hidden="true"></i>
+                                        </a>
+                                        <form
+                                            action="<?= site_url('/products/delete/' . $row['id']) ?>"
+                                            method="post"
+                                            class="d-inline"
+                                            data-gk-confirm
+                                            data-gk-confirm-title="Hapus Produk"
+                                            data-gk-confirm-message="Produk &ldquo;<?= esc($row['name']) ?>&rdquo; (<?= esc($row['code']) ?>) akan dihapus dari daftar aktif. Lanjutkan?"
+                                            data-gk-confirm-btn="Ya, Hapus"
+                                        >
+                                            <?= csrf_field() ?>
+                                            <button
+                                                type="submit"
+                                                class="gk-btn-icon is-danger"
+                                                title="Hapus produk <?= esc($row['name']) ?>"
+                                                aria-label="Hapus produk <?= esc($row['name']) ?>"
+                                            >
+                                                <i class="bi bi-trash" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            <?php endif; ?>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
         </div>
-        <div class="gk-pager">
-            <?= $pager->links() ?>
-        </div>
-    </div>
+
+        <?= view('layouts/partials/pagination_footer', [
+            'pager'        => $pager,
+            'currentCount' => count($products),
+            'entityLabel'  => 'produk',
+        ]) ?>
+    <?php else: ?>
+        <?= view('layouts/partials/empty_state', [
+            'emptyIcon'        => $hasFilter ? 'bi-search' : 'bi-box-seam',
+            'emptyTitle'       => $hasFilter ? 'Produk tidak ditemukan' : 'Belum ada data produk',
+            'emptyDesc'        => $hasFilter
+                ? 'Tidak ada produk yang cocok dengan kata kunci atau filter yang dipilih.'
+                : 'Mulai tambahkan produk beserta kategori, satuan, dan batas stok minimum.',
+            'emptyActionUrl'   => $hasFilter ? site_url('/products') : (is_admin() ? site_url('/products/new') : null),
+            'emptyActionLabel' => $hasFilter ? 'Reset Filter' : (is_admin() ? 'Tambah Produk' : null),
+            'emptyActionIcon'  => $hasFilter ? 'bi-arrow-counterclockwise' : 'bi-plus-lg',
+        ], ['saveData' => false]) ?>
+    <?php endif; ?>
 </div>
 
 <?= $this->endSection() ?>

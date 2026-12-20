@@ -163,7 +163,7 @@
             <div class="d-flex flex-column gap-1 mt-2">
                 <div class="gk-stat-row">
                     <div class="d-flex align-items-center gap-2">
-                        <span class="gk-stat-row-icon" style="color: var(--gk-primary);"><i class="bi bi-check2-circle"></i></span>
+                        <span class="gk-stat-row-icon" style="color: var(--gk-primary);" aria-hidden="true"><i class="bi bi-check2-circle"></i></span>
                         <span class="small fw-medium">Stok Normal</span>
                     </div>
                     <div class="d-flex align-items-center gap-2">
@@ -174,8 +174,8 @@
 
                 <div class="gk-stat-row">
                     <div class="d-flex align-items-center gap-2">
-                        <span class="gk-stat-row-icon" style="color: var(--gk-warning-icon);"><i class="bi bi-exclamation-circle"></i></span>
-                        <span class="small fw-medium">Stok Menipis</span>
+                        <span class="gk-stat-row-icon" style="color: var(--gk-warning-icon);" aria-hidden="true"><i class="bi bi-exclamation-circle"></i></span>
+                        <span class="small fw-medium">Low Stock</span>
                     </div>
                     <div class="d-flex align-items-center gap-2">
                         <span class="fw-bold small tabular-nums"><?= (int) $stockLow ?></span>
@@ -185,8 +185,8 @@
 
                 <div class="gk-stat-row">
                     <div class="d-flex align-items-center gap-2">
-                        <span class="gk-stat-row-icon" style="color: var(--gk-danger);"><i class="bi bi-x-circle"></i></span>
-                        <span class="small fw-medium">Stok Habis</span>
+                        <span class="gk-stat-row-icon" style="color: var(--gk-danger);" aria-hidden="true"><i class="bi bi-x-circle"></i></span>
+                        <span class="small fw-medium">Out of Stock</span>
                     </div>
                     <div class="d-flex align-items-center gap-2">
                         <span class="fw-bold small tabular-nums"><?= (int) $stockOut ?></span>
@@ -252,13 +252,11 @@
                     <?php endforeach; ?>
                 </div>
             <?php else: ?>
-                <div class="text-center py-4">
-                    <div class="gk-kpi-icon mx-auto mb-2" style="background: var(--gk-surface-subtle); color: var(--gk-primary);">
-                        <i class="bi bi-inbox"></i>
-                    </div>
-                    <div class="small fw-semibold">Belum ada data barang</div>
-                    <div class="text-muted" style="font-size: 0.78rem;">Tambahkan kategori &amp; produk untuk melihat ringkasan stok.</div>
-                </div>
+                <?= view('layouts/partials/empty_state', [
+                    'emptyIcon'  => 'bi-inbox',
+                    'emptyTitle' => 'Belum ada data barang',
+                    'emptyDesc'  => 'Tambahkan kategori dan produk untuk melihat ringkasan stok.',
+                ], ['saveData' => false]) ?>
             <?php endif; ?>
         </div>
     </div>

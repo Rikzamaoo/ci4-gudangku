@@ -1,123 +1,135 @@
 <?= $this->extend('layouts/main') ?>
 <?= $this->section('content') ?>
 
+<?php $hasFilter = ! empty($search); ?>
+
 <div class="gk-card">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <form method="get" class="d-flex flex-wrap align-items-center gap-2 flex-grow-1">
-            <input
-                type="text"
-                name="search"
-                class="form-control gk-input flex-grow-1"
-                placeholder="Cari kode atau nama satuan..."
-                aria-label="Cari kode atau nama satuan"
-                value="<?= esc($search ?? '') ?>"
-                style="max-width: 280px; min-width: 200px;"
-            >
+    <div class="gk-table-toolbar">
+        <form method="get" action="<?= site_url('/units') ?>" class="gk-table-filters">
+            <div class="gk-input-icon">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input
+                    type="text"
+                    name="search"
+                    class="form-control gk-input"
+                    placeholder="Cari kode atau nama satuan..."
+                    value="<?= esc($search ?? '') ?>"
+                    aria-label="Cari kode atau nama satuan"
+                >
+            </div>
+
             <button type="submit" class="gk-btn gk-btn-subtle">
-                <i class="bi bi-search"></i>
+                <i class="bi bi-search" aria-hidden="true"></i>
                 <span>Cari</span>
             </button>
-            <?php if (!empty($search)): ?>
-                <a href="<?= site_url('/units') ?>" class="gk-btn gk-btn-subtle">Reset</a>
+
+            <?php if ($hasFilter): ?>
+                <a href="<?= site_url('/units') ?>" class="gk-btn gk-btn-outline">
+                    <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                    <span>Reset</span>
+                </a>
             <?php endif; ?>
         </form>
 
         <?php if (is_admin()): ?>
             <a href="<?= site_url('/units/new') ?>" class="gk-btn gk-btn-primary">
-                <i class="bi bi-plus-lg"></i>
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>
                 <span>Tambah Satuan</span>
             </a>
         <?php endif; ?>
     </div>
 
-    <div class="table-responsive">
-        <table class="table gk-table align-middle">
-            <thead>
-                <tr>
-                    <th scope="col">Kode</th>
-                    <th scope="col">Nama Satuan</th>
-                    <th scope="col">Status</th>
-                    <?php if (is_admin()): ?>
-                        <th scope="col" class="text-end" style="width: 120px;">Aksi</th>
-                    <?php endif; ?>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($units as $row): ?>
+    <?php if (! empty($units)): ?>
+        <div class="table-responsive">
+            <table class="table gk-table align-middle">
+                <thead>
                     <tr>
-                        <td><span class="gk-pill gk-pill-neutral font-mono-code"><?= esc($row['code']) ?></span></td>
-                        <td class="fw-semibold"><?= esc($row['name']) ?></td>
-                        <td>
-                            <?php if ($row['is_active']): ?>
-                                <span class="gk-pill gk-pill-success">Aktif</span>
-                            <?php else: ?>
-                                <span class="gk-pill gk-pill-danger">Nonaktif</span>
-                            <?php endif; ?>
-                        </td>
+                        <th scope="col" style="width: 150px;">Kode</th>
+                        <th scope="col">Nama Satuan</th>
+                        <th scope="col" style="width: 130px;">Status</th>
                         <?php if (is_admin()): ?>
-                            <td class="text-end">
-                                <div class="d-inline-flex gap-2">
-                                    <a
-                                        href="<?= site_url('/units/edit/' . $row['id']) ?>"
-                                        class="gk-btn gk-btn-subtle gk-btn-icon"
-                                        aria-label="Edit <?= esc($row['name']) ?>"
-                                        title="Edit <?= esc($row['name']) ?>"
-                                    >
-                                        <i class="bi bi-pencil"></i>
-                                    </a>
-                                    <button
-                                        type="button"
-                                        class="gk-btn gk-btn-danger-subtle gk-btn-icon"
-                                        data-gk-delete
-                                        data-delete-url="<?= site_url('/units/delete/' . $row['id']) ?>"
-                                        data-delete-name="<?= esc($row['name']) ?>"
-                                        data-delete-hint="Pastikan tidak ada barang aktif yang masih menggunakan satuan ini."
-                                        aria-label="Hapus <?= esc($row['name']) ?>"
-                                        title="Hapus <?= esc($row['name']) ?>"
-                                    >
-                                        <i class="bi bi-trash"></i>
-                                    </button>
-                                </div>
-                            </td>
+                            <th scope="col" class="text-end" style="width: 112px;">Aksi</th>
                         <?php endif; ?>
                     </tr>
-                <?php endforeach; ?>
-
-                <?php if (empty($units)): ?>
-                    <tr>
-                        <td colspan="<?= is_admin() ? 4 : 3 ?>" class="text-center py-5 text-secondary">
-                            <div class="mb-2"><i class="bi bi-rulers fs-3 text-muted" aria-hidden="true"></i></div>
-                            <?php if (!empty($search)): ?>
-                                <div class="fw-semibold text-dark">Satuan tidak ditemukan</div>
-                                <div class="small">Tidak ada satuan yang cocok dengan kata kunci "<?= esc($search) ?>".</div>
-                                <a href="<?= site_url('/units') ?>" class="gk-btn gk-btn-subtle gk-btn-sm mt-3">Reset Pencarian</a>
-                            <?php else: ?>
-                                <div class="fw-semibold text-dark">Belum ada data satuan</div>
-                                <?php if (is_admin()): ?>
-                                    <div class="small">Tambahkan satuan ukur baru (mis. Pcs, Box, Kg) untuk digunakan pada data barang.</div>
-                                    <a href="<?= site_url('/units/new') ?>" class="gk-btn gk-btn-primary gk-btn-sm mt-3">
-                                        <i class="bi bi-plus-lg"></i>
-                                        <span>Tambah Satuan</span>
-                                    </a>
+                </thead>
+                <tbody>
+                    <?php foreach ($units as $row): ?>
+                        <tr>
+                            <td>
+                                <span class="gk-code-pill"><?= esc($row['code']) ?></span>
+                            </td>
+                            <td class="fw-semibold text-dark">
+                                <?= esc($row['name']) ?>
+                            </td>
+                            <td>
+                                <?php if (! empty($row['is_active'])): ?>
+                                    <span class="gk-pill gk-pill-success">
+                                        <span class="gk-pill-dot" aria-hidden="true"></span>
+                                        Aktif
+                                    </span>
                                 <?php else: ?>
-                                    <div class="small">Data satuan ukur barang belum tersedia.</div>
+                                    <span class="gk-pill gk-pill-neutral">
+                                        <span class="gk-pill-dot" aria-hidden="true"></span>
+                                        Nonaktif
+                                    </span>
                                 <?php endif; ?>
+                            </td>
+                            <?php if (is_admin()): ?>
+                                <td class="text-end">
+                                    <div class="gk-table-actions">
+                                        <a
+                                            href="<?= site_url('/units/edit/' . $row['id']) ?>"
+                                            class="gk-btn-icon"
+                                            title="Edit satuan <?= esc($row['name']) ?>"
+                                            aria-label="Edit satuan <?= esc($row['name']) ?>"
+                                        >
+                                            <i class="bi bi-pencil" aria-hidden="true"></i>
+                                        </a>
+                                        <form
+                                            action="<?= site_url('/units/delete/' . $row['id']) ?>"
+                                            method="post"
+                                            class="d-inline"
+                                            data-gk-confirm
+                                            data-gk-confirm-title="Hapus Satuan"
+                                            data-gk-confirm-message="Satuan &ldquo;<?= esc($row['name']) ?>&rdquo; (<?= esc($row['code']) ?>) akan dihapus dari daftar aktif. Lanjutkan?"
+                                            data-gk-confirm-btn="Ya, Hapus"
+                                        >
+                                            <?= csrf_field() ?>
+                                            <button
+                                                type="submit"
+                                                class="gk-btn-icon is-danger"
+                                                title="Hapus satuan <?= esc($row['name']) ?>"
+                                                aria-label="Hapus satuan <?= esc($row['name']) ?>"
+                                            >
+                                                <i class="bi bi-trash" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
                             <?php endif; ?>
-                        </td>
-                    </tr>
-                <?php endif; ?>
-            </tbody>
-        </table>
-    </div>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
 
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 pt-2 border-top" style="border-color: var(--gk-border-subtle) !important;">
-        <div class="small text-secondary tabular-nums">
-            Menampilkan <?= count($units) ?> dari <?= number_format((int) $pager->getTotal(), 0, ',', '.') ?> satuan
-        </div>
-        <div class="gk-pager">
-            <?= $pager->links() ?>
-        </div>
-    </div>
+        <?= view('layouts/partials/pagination_footer', [
+            'pager'        => $pager,
+            'currentCount' => count($units),
+            'entityLabel'  => 'satuan',
+        ]) ?>
+    <?php else: ?>
+        <?= view('layouts/partials/empty_state', [
+            'emptyIcon'        => $hasFilter ? 'bi-search' : 'bi-rulers',
+            'emptyTitle'       => $hasFilter ? 'Satuan tidak ditemukan' : 'Belum ada data satuan',
+            'emptyDesc'        => $hasFilter
+                ? 'Tidak ada satuan yang cocok dengan pencarian Anda.'
+                : 'Tambahkan satuan barang (seperti PCS, BOX, KG) sebelum mendaftarkan produk.',
+            'emptyActionUrl'   => $hasFilter ? site_url('/units') : (is_admin() ? site_url('/units/new') : null),
+            'emptyActionLabel' => $hasFilter ? 'Reset Pencarian' : (is_admin() ? 'Tambah Satuan' : null),
+            'emptyActionIcon'  => $hasFilter ? 'bi-arrow-counterclockwise' : 'bi-plus-lg',
+        ], ['saveData' => false]) ?>
+    <?php endif; ?>
 </div>
 
 <?= $this->endSection() ?>

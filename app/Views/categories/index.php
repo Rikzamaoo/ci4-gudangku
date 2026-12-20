@@ -1,111 +1,139 @@
 <?= $this->extend('layouts/main') ?>
 <?= $this->section('content') ?>
 
+<?php $hasFilter = ! empty($search); ?>
+
 <div class="gk-card">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <form method="get" class="d-flex flex-wrap align-items-center gap-2 flex-grow-1">
-            <input
-                type="text"
-                name="search"
-                class="form-control gk-input"
-                placeholder="Cari kode atau nama kategori..."
-                aria-label="Cari kode atau nama kategori"
-                value="<?= esc($search) ?>"
-                style="max-width: 280px;"
-            >
+    <div class="gk-table-toolbar">
+        <form method="get" action="<?= site_url('/categories') ?>" class="gk-table-filters">
+            <div class="gk-input-icon">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input
+                    type="text"
+                    name="search"
+                    class="form-control gk-input"
+                    placeholder="Cari kode atau nama kategori..."
+                    value="<?= esc($search ?? '') ?>"
+                    aria-label="Cari kode atau nama kategori"
+                >
+            </div>
+
             <button type="submit" class="gk-btn gk-btn-subtle">
-                <i class="bi bi-search"></i>
+                <i class="bi bi-search" aria-hidden="true"></i>
                 <span>Cari</span>
             </button>
-            <?php if ($search): ?>
-                <a href="<?= site_url('/categories') ?>" class="gk-btn gk-btn-subtle">Reset</a>
+
+            <?php if ($hasFilter): ?>
+                <a href="<?= site_url('/categories') ?>" class="gk-btn gk-btn-outline">
+                    <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                    <span>Reset</span>
+                </a>
             <?php endif; ?>
         </form>
 
         <?php if (is_admin()): ?>
             <a href="<?= site_url('/categories/new') ?>" class="gk-btn gk-btn-primary">
-                <i class="bi bi-plus-lg"></i>
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>
                 <span>Tambah Kategori</span>
             </a>
         <?php endif; ?>
     </div>
 
-    <div class="table-responsive">
-        <table class="table gk-table align-middle">
-            <thead>
-                <tr>
-                    <th>Kode</th>
-                    <th>Nama Kategori</th>
-                    <th>Deskripsi</th>
-                    <th>Status</th>
-                    <?php if (is_admin()): ?>
-                        <th class="text-end" style="width: 120px;">Aksi</th>
-                    <?php endif; ?>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($categories as $row): ?>
+    <?php if (! empty($categories)): ?>
+        <div class="table-responsive">
+            <table class="table gk-table align-middle">
+                <thead>
                     <tr>
-                        <td><span class="gk-pill gk-pill-neutral font-mono-code"><?= esc($row['code']) ?></span></td>
-                        <td class="fw-semibold"><?= esc($row['name']) ?></td>
-                        <td class="text-secondary"><?= esc($row['description'] ?: '-') ?></td>
-                        <td>
-                            <?php if ($row['is_active']): ?>
-                                <span class="gk-pill gk-pill-success">Aktif</span>
-                            <?php else: ?>
-                                <span class="gk-pill gk-pill-danger">Nonaktif</span>
-                            <?php endif; ?>
-                        </td>
+                        <th scope="col" style="width: 140px;">Kode</th>
+                        <th scope="col">Nama Kategori</th>
+                        <th scope="col">Deskripsi</th>
+                        <th scope="col" style="width: 120px;">Status</th>
                         <?php if (is_admin()): ?>
-                            <td class="text-end">
-                                <div class="d-inline-flex gap-2">
-                                    <a
-                                        href="<?= site_url('/categories/edit/' . $row['id']) ?>"
-                                        class="gk-btn gk-btn-subtle gk-btn-icon"
-                                        aria-label="Edit <?= esc($row['name']) ?>"
-                                        title="Edit <?= esc($row['name']) ?>"
-                                    >
-                                        <i class="bi bi-pencil"></i>
-                                    </a>
-                                    <button
-                                        type="button"
-                                        class="gk-btn gk-btn-danger-subtle gk-btn-icon"
-                                        data-gk-delete
-                                        data-delete-url="<?= site_url('/categories/delete/' . $row['id']) ?>"
-                                        data-delete-name="<?= esc($row['name']) ?>"
-                                        data-delete-hint="Pastikan tidak ada barang aktif yang masih menggunakan kategori ini."
-                                        aria-label="Hapus <?= esc($row['name']) ?>"
-                                        title="Hapus <?= esc($row['name']) ?>"
-                                    >
-                                        <i class="bi bi-trash"></i>
-                                    </button>
-                                </div>
-                            </td>
+                            <th scope="col" class="text-end" style="width: 112px;">Aksi</th>
                         <?php endif; ?>
                     </tr>
-                <?php endforeach; ?>
-
-                <?php if (empty($categories)): ?>
-                    <tr>
-                        <td colspan="<?= is_admin() ? 5 : 4 ?>" class="text-center py-5 text-secondary">
-                            <div class="mb-2"><i class="bi bi-tags fs-3 text-muted"></i></div>
-                            <div class="fw-semibold">Data kategori tidak ditemukan</div>
-                            <div class="small">Tambahkan kategori baru untuk mengelompokkan barang gudang.</div>
-                        </td>
-                    </tr>
-                <?php endif; ?>
-            </tbody>
-        </table>
-    </div>
-
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 pt-2 border-top" style="border-color: var(--gk-border-subtle) !important;">
-        <div class="small text-secondary tabular-nums">
-            Menampilkan <?= count($categories) ?> dari <?= number_format((int) $pager->getTotal(), 0, ',', '.') ?> kategori
+                </thead>
+                <tbody>
+                    <?php foreach ($categories as $row): ?>
+                        <tr>
+                            <td>
+                                <span class="gk-code-pill"><?= esc($row['code']) ?></span>
+                            </td>
+                            <td class="fw-semibold text-dark">
+                                <?= esc($row['name']) ?>
+                            </td>
+                            <td class="text-secondary">
+                                <?= ! empty($row['description']) ? esc($row['description']) : '<span class="text-muted">&mdash;</span>' ?>
+                            </td>
+                            <td>
+                                <?php if (! empty($row['is_active'])): ?>
+                                    <span class="gk-pill gk-pill-success">
+                                        <span class="gk-pill-dot" aria-hidden="true"></span>
+                                        Aktif
+                                    </span>
+                                <?php else: ?>
+                                    <span class="gk-pill gk-pill-neutral">
+                                        <span class="gk-pill-dot" aria-hidden="true"></span>
+                                        Nonaktif
+                                    </span>
+                                <?php endif; ?>
+                            </td>
+                            <?php if (is_admin()): ?>
+                                <td class="text-end">
+                                    <div class="gk-table-actions">
+                                        <a
+                                            href="<?= site_url('/categories/edit/' . $row['id']) ?>"
+                                            class="gk-btn-icon"
+                                            title="Edit kategori <?= esc($row['name']) ?>"
+                                            aria-label="Edit kategori <?= esc($row['name']) ?>"
+                                        >
+                                            <i class="bi bi-pencil" aria-hidden="true"></i>
+                                        </a>
+                                        <form
+                                            action="<?= site_url('/categories/delete/' . $row['id']) ?>"
+                                            method="post"
+                                            class="d-inline"
+                                            data-gk-confirm
+                                            data-gk-confirm-title="Hapus Kategori"
+                                            data-gk-confirm-message="Kategori &ldquo;<?= esc($row['name']) ?>&rdquo; akan dihapus dari daftar aktif. Lanjutkan?"
+                                            data-gk-confirm-btn="Ya, Hapus"
+                                        >
+                                            <?= csrf_field() ?>
+                                            <button
+                                                type="submit"
+                                                class="gk-btn-icon is-danger"
+                                                title="Hapus kategori <?= esc($row['name']) ?>"
+                                                aria-label="Hapus kategori <?= esc($row['name']) ?>"
+                                            >
+                                                <i class="bi bi-trash" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            <?php endif; ?>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
         </div>
-        <div class="gk-pager">
-            <?= $pager->links() ?>
-        </div>
-    </div>
+
+        <?= view('layouts/partials/pagination_footer', [
+            'pager'        => $pager,
+            'currentCount' => count($categories),
+            'entityLabel'  => 'kategori',
+        ]) ?>
+    <?php else: ?>
+        <?= view('layouts/partials/empty_state', [
+            'emptyIcon'        => $hasFilter ? 'bi-search' : 'bi-tags',
+            'emptyTitle'       => $hasFilter ? 'Kategori tidak ditemukan' : 'Belum ada data kategori',
+            'emptyDesc'        => $hasFilter
+                ? 'Tidak ada kategori yang cocok dengan pencarian Anda.'
+                : 'Buat kategori barang terlebih dahulu agar data produk lebih terstruktur.',
+            'emptyActionUrl'   => $hasFilter ? site_url('/categories') : (is_admin() ? site_url('/categories/new') : null),
+            'emptyActionLabel' => $hasFilter ? 'Reset Pencarian' : (is_admin() ? 'Tambah Kategori' : null),
+            'emptyActionIcon'  => $hasFilter ? 'bi-arrow-counterclockwise' : 'bi-plus-lg',
+        ], ['saveData' => false]) ?>
+    <?php endif; ?>
 </div>
 
 <?= $this->endSection() ?>

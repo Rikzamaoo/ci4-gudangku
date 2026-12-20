@@ -25,11 +25,14 @@ class Categories extends BaseController
 
         $data = [
             'title'       => 'Data Kategori',
-            'subtitle'    => 'Kelompokkan barang berdasarkan kategori inventaris',
-            'breadcrumbs' => [['label' => 'Kategori']],
-            'categories'  => $builder->paginate(10, 'default'),
+            'subtitle'    => 'Kelompokkan jenis barang untuk mempermudah pencarian dan laporan stok',
+            'breadcrumbs' => [
+                ['label' => 'Dashboard', 'url' => site_url('/dashboard')],
+                ['label' => 'Data Kategori'],
+            ],
+            'categories'  => $builder->orderBy('id', 'DESC')->paginate(10, 'default'),
             'pager'       => $this->categoryModel->pager,
-            'search'      => $keyword
+            'search'      => $keyword,
         ];
         return view('categories/index', $data);
     }
@@ -38,9 +41,10 @@ class Categories extends BaseController
     {
         return view('categories/form', [
             'title'       => 'Tambah Kategori',
-            'subtitle'    => 'Buat kategori baru untuk pengelompokan barang',
+            'subtitle'    => 'Tambahkan kategori baru untuk pengelompokan produk',
             'breadcrumbs' => [
-                ['label' => 'Kategori', 'url' => site_url('/categories')],
+                ['label' => 'Dashboard', 'url' => site_url('/dashboard')],
+                ['label' => 'Data Kategori', 'url' => site_url('/categories')],
                 ['label' => 'Tambah Kategori'],
             ],
         ]);
@@ -69,19 +73,21 @@ class Categories extends BaseController
 
     public function edit($id)
     {
-        $data = [
-            'title'       => 'Edit Kategori',
-            'subtitle'    => 'Perbarui nama, kode, atau status aktif kategori',
-            'breadcrumbs' => [
-                ['label' => 'Kategori', 'url' => site_url('/categories')],
-                ['label' => 'Edit Kategori'],
-            ],
-            'category'    => $this->categoryModel->find($id)
-        ];
-
-        if (!$data['category']) {
+        $category = $this->categoryModel->find($id);
+        if (!$category) {
             return redirect()->to('/categories')->with('error', 'Data tidak ditemukan.');
         }
+
+        $data = [
+            'title'       => 'Edit Kategori',
+            'subtitle'    => 'Perbarui kode, nama, atau status aktif kategori',
+            'breadcrumbs' => [
+                ['label' => 'Dashboard', 'url' => site_url('/dashboard')],
+                ['label' => 'Data Kategori', 'url' => site_url('/categories')],
+                ['label' => 'Edit Kategori'],
+            ],
+            'category'    => $category,
+        ];
 
         return view('categories/form', $data);
     }

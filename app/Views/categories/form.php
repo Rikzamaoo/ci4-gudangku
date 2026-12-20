@@ -1,67 +1,92 @@
 <?= $this->extend('layouts/main') ?>
 <?= $this->section('content') ?>
 
-<?php $errs = session()->getFlashdata('errors') ?? []; ?>
+<?php $isEdit = isset($category); ?>
 
-<div class="gk-card" style="max-width: 620px;">
-    <?php if (!empty($errs)): ?>
-        <div class="alert alert-danger gk-alert gk-shake small mb-4" role="alert">
-            <div class="fw-semibold mb-1"><i class="bi bi-exclamation-triangle-fill me-1"></i> Periksa kembali isian berikut:</div>
-            <?php foreach ($errs as $e): ?><div>• <?= esc($e) ?></div><?php endforeach; ?>
-        </div>
-    <?php endif; ?>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <a href="<?= site_url('/categories') ?>" class="gk-btn gk-btn-outline gk-btn-sm">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        <span>Kembali ke Data Kategori</span>
+    </a>
+</div>
 
-    <form method="post" action="<?= isset($category) ? site_url('/categories/update/' . $category['id']) : site_url('/categories/create') ?>" data-gk-submit>
+<div class="gk-card" style="max-width: 640px;">
+    <?= $this->include('layouts/partials/form_errors') ?>
+
+    <form
+        method="post"
+        action="<?= $isEdit ? site_url('/categories/update/' . $category['id']) : site_url('/categories/create') ?>"
+        data-gk-submit
+    >
         <?= csrf_field() ?>
 
-        <div class="mb-3">
-            <label for="categoryCode" class="form-label small fw-semibold">Kode Kategori <span class="text-danger">*</span></label>
-            <input
-                type="text"
-                id="categoryCode"
-                name="code"
-                class="form-control gk-input font-mono-code <?= isset($errs['code']) ? 'is-invalid' : '' ?>"
-                value="<?= esc(old('code', $category['code'] ?? '')) ?>"
-                required
-            >
-            <?php if (isset($errs['code'])): ?>
-                <div class="invalid-feedback"><?= esc($errs['code']) ?></div>
-            <?php endif; ?>
-        </div>
+        <div class="gk-form-section-title">Detail Kategori</div>
 
-        <div class="mb-3">
-            <label for="categoryName" class="form-label small fw-semibold">Nama Kategori <span class="text-danger">*</span></label>
-            <input
-                type="text"
-                id="categoryName"
-                name="name"
-                class="form-control gk-input <?= isset($errs['name']) ? 'is-invalid' : '' ?>"
-                value="<?= esc(old('name', $category['name'] ?? '')) ?>"
-                required
-            >
-            <?php if (isset($errs['name'])): ?>
-                <div class="invalid-feedback"><?= esc($errs['name']) ?></div>
-            <?php endif; ?>
-        </div>
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-sm-5">
+                <label for="categoryCode" class="gk-label">
+                    Kode Kategori <span class="text-danger">*</span>
+                </label>
+                <input
+                    type="text"
+                    id="categoryCode"
+                    name="code"
+                    class="form-control gk-input font-mono-code"
+                    value="<?= esc(old('code', $category['code'] ?? '')) ?>"
+                    placeholder="cth: KAT-01"
+                    required
+                    autofocus
+                >
+            </div>
+            <div class="col-12 col-sm-7">
+                <label for="categoryName" class="gk-label">
+                    Nama Kategori <span class="text-danger">*</span>
+                </label>
+                <input
+                    type="text"
+                    id="categoryName"
+                    name="name"
+                    class="form-control gk-input"
+                    value="<?= esc(old('name', $category['name'] ?? '')) ?>"
+                    placeholder="cth: Elektronik & Komponen"
+                    required
+                >
+            </div>
 
-        <div class="mb-3">
-            <label for="categoryDescription" class="form-label small fw-semibold">Deskripsi</label>
-            <textarea id="categoryDescription" name="description" class="form-control gk-input" rows="3"><?= esc(old('description', $category['description'] ?? '')) ?></textarea>
-        </div>
+            <div class="col-12">
+                <label for="categoryDescription" class="gk-label">Deskripsi</label>
+                <textarea
+                    id="categoryDescription"
+                    name="description"
+                    class="form-control gk-textarea"
+                    rows="3"
+                    placeholder="Keterangan singkat cakupan kategori ini (opsional)"
+                ><?= esc(old('description', $category['description'] ?? '')) ?></textarea>
+            </div>
 
-        <div class="mb-4">
-            <div class="form-check form-switch">
-                <input class="form-check-input" type="checkbox" name="is_active" value="1" id="is_active" <?= (old('is_active', $category['is_active'] ?? 1) == 1) ? 'checked' : '' ?>>
-                <label class="form-check-label small" for="is_active">Status Aktif</label>
+            <div class="col-12">
+                <div class="form-check form-switch gk-form-switch">
+                    <input
+                        class="form-check-input"
+                        type="checkbox"
+                        name="is_active"
+                        value="1"
+                        id="is_active"
+                        <?= ((string) old('is_active', $category['is_active'] ?? 1) === '1') ? 'checked' : '' ?>
+                    >
+                    <label class="form-check-label fw-medium ms-1" for="is_active">
+                        Status Aktif <span class="text-muted small fw-normal">(Tersedia saat memilih kategori produk)</span>
+                    </label>
+                </div>
             </div>
         </div>
 
-        <div class="d-flex flex-wrap gap-2 pt-2 border-top" style="border-color: var(--gk-border-subtle) !important;">
+        <div class="gk-form-actions">
+            <a href="<?= site_url('/categories') ?>" class="gk-btn gk-btn-outline">Batal</a>
             <button type="submit" class="gk-btn gk-btn-primary" data-loading-text="Menyimpan...">
-                <i class="bi bi-check-lg"></i>
-                <span>Simpan Kategori</span>
+                <i class="bi bi-check2" aria-hidden="true"></i>
+                <span><?= $isEdit ? 'Simpan Perubahan' : 'Simpan Kategori' ?></span>
             </button>
-            <a href="<?= site_url('/categories') ?>" class="gk-btn gk-btn-subtle">Batal</a>
         </div>
     </form>
 </div>

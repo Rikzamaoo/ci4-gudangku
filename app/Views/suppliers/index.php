@@ -1,116 +1,155 @@
 <?= $this->extend('layouts/main') ?>
 <?= $this->section('content') ?>
 
+<?php $hasFilter = ! empty($search); ?>
+
 <div class="gk-card">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <form method="get" class="d-flex flex-wrap align-items-center gap-2 flex-grow-1">
-            <input
-                type="text"
-                name="search"
-                class="form-control gk-input"
-                placeholder="Cari kode atau nama supplier..."
-                aria-label="Cari kode atau nama supplier"
-                value="<?= esc($search) ?>"
-                style="max-width: 280px;"
-            >
+    <div class="gk-table-toolbar">
+        <form method="get" action="<?= site_url('/suppliers') ?>" class="gk-table-filters">
+            <div class="gk-input-icon">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input
+                    type="text"
+                    name="search"
+                    class="form-control gk-input"
+                    placeholder="Cari kode, nama supplier, atau PIC..."
+                    value="<?= esc($search ?? '') ?>"
+                    aria-label="Cari kode, nama supplier, atau PIC"
+                >
+            </div>
+
             <button type="submit" class="gk-btn gk-btn-subtle">
-                <i class="bi bi-search"></i>
+                <i class="bi bi-search" aria-hidden="true"></i>
                 <span>Cari</span>
             </button>
-            <?php if ($search): ?>
-                <a href="<?= site_url('/suppliers') ?>" class="gk-btn gk-btn-subtle">Reset</a>
+
+            <?php if ($hasFilter): ?>
+                <a href="<?= site_url('/suppliers') ?>" class="gk-btn gk-btn-outline">
+                    <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                    <span>Reset</span>
+                </a>
             <?php endif; ?>
         </form>
 
         <?php if (is_admin()): ?>
             <a href="<?= site_url('/suppliers/new') ?>" class="gk-btn gk-btn-primary">
-                <i class="bi bi-plus-lg"></i>
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>
                 <span>Tambah Supplier</span>
             </a>
         <?php endif; ?>
     </div>
 
-    <div class="table-responsive">
-        <table class="table gk-table align-middle">
-            <thead>
-                <tr>
-                    <th>Kode</th>
-                    <th>Nama Supplier</th>
-                    <th>Kontak</th>
-                    <th>Status</th>
-                    <?php if (is_admin()): ?>
-                        <th class="text-end" style="width: 120px;">Aksi</th>
-                    <?php endif; ?>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($suppliers as $row): ?>
+    <?php if (! empty($suppliers)): ?>
+        <div class="table-responsive">
+            <table class="table gk-table align-middle">
+                <thead>
                     <tr>
-                        <td><span class="gk-pill gk-pill-neutral font-mono-code"><?= esc($row['code']) ?></span></td>
-                        <td class="fw-semibold"><?= esc($row['name']) ?></td>
-                        <td>
-                            <div><?= esc($row['contact_name'] ?: '-') ?></div>
-                            <?php if (!empty($row['phone'])): ?>
-                                <div class="small text-secondary tabular-nums"><?= esc($row['phone']) ?></div>
-                            <?php endif; ?>
-                        </td>
-                        <td>
-                            <?php if ($row['is_active']): ?>
-                                <span class="gk-pill gk-pill-success">Aktif</span>
-                            <?php else: ?>
-                                <span class="gk-pill gk-pill-danger">Nonaktif</span>
-                            <?php endif; ?>
-                        </td>
+                        <th scope="col" style="width: 140px;">Kode</th>
+                        <th scope="col">Nama Supplier</th>
+                        <th scope="col">Kontak PIC</th>
+                        <th scope="col">Alamat</th>
+                        <th scope="col" style="width: 120px;">Status</th>
                         <?php if (is_admin()): ?>
-                            <td class="text-end">
-                                <div class="d-inline-flex gap-2">
-                                    <a
-                                        href="<?= site_url('/suppliers/edit/' . $row['id']) ?>"
-                                        class="gk-btn gk-btn-subtle gk-btn-icon"
-                                        aria-label="Edit <?= esc($row['name']) ?>"
-                                        title="Edit <?= esc($row['name']) ?>"
-                                    >
-                                        <i class="bi bi-pencil"></i>
-                                    </a>
-                                    <button
-                                        type="button"
-                                        class="gk-btn gk-btn-danger-subtle gk-btn-icon"
-                                        data-gk-delete
-                                        data-delete-url="<?= site_url('/suppliers/delete/' . $row['id']) ?>"
-                                        data-delete-name="<?= esc($row['name']) ?>"
-                                        data-delete-hint="Supplier yang sudah memiliki histori barang masuk sebaiknya dinonaktifkan."
-                                        aria-label="Hapus <?= esc($row['name']) ?>"
-                                        title="Hapus <?= esc($row['name']) ?>"
-                                    >
-                                        <i class="bi bi-trash"></i>
-                                    </button>
-                                </div>
-                            </td>
+                            <th scope="col" class="text-end" style="width: 112px;">Aksi</th>
                         <?php endif; ?>
                     </tr>
-                <?php endforeach; ?>
-
-                <?php if (empty($suppliers)): ?>
-                    <tr>
-                        <td colspan="<?= is_admin() ? 5 : 4 ?>" class="text-center py-5 text-secondary">
-                            <div class="mb-2"><i class="bi bi-truck fs-3 text-muted"></i></div>
-                            <div class="fw-semibold">Data supplier tidak ditemukan</div>
-                            <div class="small">Tambahkan data supplier untuk mencatat transaksi barang masuk.</div>
-                        </td>
-                    </tr>
-                <?php endif; ?>
-            </tbody>
-        </table>
-    </div>
-
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 pt-2 border-top" style="border-color: var(--gk-border-subtle) !important;">
-        <div class="small text-secondary tabular-nums">
-            Menampilkan <?= count($suppliers) ?> dari <?= number_format((int) $pager->getTotal(), 0, ',', '.') ?> supplier
+                </thead>
+                <tbody>
+                    <?php foreach ($suppliers as $row): ?>
+                        <tr>
+                            <td>
+                                <span class="gk-code-pill"><?= esc($row['code']) ?></span>
+                            </td>
+                            <td>
+                                <div class="fw-semibold text-dark"><?= esc($row['name']) ?></div>
+                                <?php if (! empty($row['email'])): ?>
+                                    <div class="text-muted small"><?= esc($row['email']) ?></div>
+                                <?php endif; ?>
+                            </td>
+                            <td>
+                                <div class="fw-medium"><?= ! empty($row['contact_name']) ? esc($row['contact_name']) : '<span class="text-muted">&mdash;</span>' ?></div>
+                                <?php if (! empty($row['phone'])): ?>
+                                    <div class="text-muted small tabular-nums"><?= esc($row['phone']) ?></div>
+                                <?php endif; ?>
+                            </td>
+                            <td class="text-secondary">
+                                <?php if (! empty($row['address'])): ?>
+                                    <span class="d-inline-block text-truncate" style="max-width: 240px;">
+                                        <?= esc($row['address']) ?>
+                                    </span>
+                                <?php else: ?>
+                                    <span class="text-muted">&mdash;</span>
+                                <?php endif; ?>
+                            </td>
+                            <td>
+                                <?php if (! empty($row['is_active'])): ?>
+                                    <span class="gk-pill gk-pill-success">
+                                        <span class="gk-pill-dot" aria-hidden="true"></span>
+                                        Aktif
+                                    </span>
+                                <?php else: ?>
+                                    <span class="gk-pill gk-pill-neutral">
+                                        <span class="gk-pill-dot" aria-hidden="true"></span>
+                                        Nonaktif
+                                    </span>
+                                <?php endif; ?>
+                            </td>
+                            <?php if (is_admin()): ?>
+                                <td class="text-end">
+                                    <div class="gk-table-actions">
+                                        <a
+                                            href="<?= site_url('/suppliers/edit/' . $row['id']) ?>"
+                                            class="gk-btn-icon"
+                                            title="Edit supplier <?= esc($row['name']) ?>"
+                                            aria-label="Edit supplier <?= esc($row['name']) ?>"
+                                        >
+                                            <i class="bi bi-pencil" aria-hidden="true"></i>
+                                        </a>
+                                        <form
+                                            action="<?= site_url('/suppliers/delete/' . $row['id']) ?>"
+                                            method="post"
+                                            class="d-inline"
+                                            data-gk-confirm
+                                            data-gk-confirm-title="Hapus Supplier"
+                                            data-gk-confirm-message="Supplier &ldquo;<?= esc($row['name']) ?>&rdquo; (<?= esc($row['code']) ?>) akan dihapus dari daftar aktif. Lanjutkan?"
+                                            data-gk-confirm-btn="Ya, Hapus"
+                                        >
+                                            <?= csrf_field() ?>
+                                            <button
+                                                type="submit"
+                                                class="gk-btn-icon is-danger"
+                                                title="Hapus supplier <?= esc($row['name']) ?>"
+                                                aria-label="Hapus supplier <?= esc($row['name']) ?>"
+                                            >
+                                                <i class="bi bi-trash" aria-hidden="true"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            <?php endif; ?>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
         </div>
-        <div class="gk-pager">
-            <?= $pager->links() ?>
-        </div>
-    </div>
+
+        <?= view('layouts/partials/pagination_footer', [
+            'pager'        => $pager,
+            'currentCount' => count($suppliers),
+            'entityLabel'  => 'supplier',
+        ]) ?>
+    <?php else: ?>
+        <?= view('layouts/partials/empty_state', [
+            'emptyIcon'        => $hasFilter ? 'bi-search' : 'bi-truck',
+            'emptyTitle'       => $hasFilter ? 'Supplier tidak ditemukan' : 'Belum ada data supplier',
+            'emptyDesc'        => $hasFilter
+                ? 'Tidak ada supplier yang cocok dengan pencarian Anda.'
+                : 'Tambahkan data pemasok agar pencatatan transaksi barang masuk lebih cepat.',
+            'emptyActionUrl'   => $hasFilter ? site_url('/suppliers') : (is_admin() ? site_url('/suppliers/new') : null),
+            'emptyActionLabel' => $hasFilter ? 'Reset Pencarian' : (is_admin() ? 'Tambah Supplier' : null),
+            'emptyActionIcon'  => $hasFilter ? 'bi-arrow-counterclockwise' : 'bi-plus-lg',
+        ], ['saveData' => false]) ?>
+    <?php endif; ?>
 </div>
 
 <?= $this->endSection() ?>

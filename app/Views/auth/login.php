@@ -28,16 +28,16 @@
 
     <div class="gk-card p-4">
         <?php if (session()->getFlashdata('error')): ?>
-            <div class="alert alert-danger gk-alert gk-shake small d-flex align-items-center gap-2 mb-3" role="alert">
-                <i class="bi bi-exclamation-circle-fill"></i>
+            <div class="alert gk-alert gk-alert-danger gk-shake small d-flex align-items-center gap-2 mb-3" role="alert">
+                <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
                 <span><?= esc(session()->getFlashdata('error')) ?></span>
             </div>
         <?php endif; ?>
 
         <?php if (session()->getFlashdata('errors')): ?>
-            <div class="alert alert-danger gk-alert gk-shake small mb-3" role="alert">
+            <div class="alert gk-alert gk-alert-danger gk-shake small mb-3" role="alert">
                 <?php foreach (session()->getFlashdata('errors') as $e): ?>
-                    <div>• <?= esc($e) ?></div>
+                    <div>&bull; <?= esc($e) ?></div>
                 <?php endforeach; ?>
             </div>
         <?php endif; ?>
@@ -46,7 +46,7 @@
             <?= csrf_field() ?>
 
             <div class="mb-3">
-                <label for="loginInput" class="form-label small fw-semibold">Username atau Email</label>
+                <label for="loginInput" class="gk-label">Username atau Email</label>
                 <input
                     type="text"
                     id="loginInput"
@@ -54,13 +54,14 @@
                     class="form-control gk-input"
                     value="<?= esc(old('login')) ?>"
                     placeholder="admin@gudangku.local"
+                    autocomplete="username"
                     required
                     autofocus
                 >
             </div>
 
             <div class="mb-4">
-                <label for="passwordInput" class="form-label small fw-semibold">Password</label>
+                <label for="passwordInput" class="gk-label">Password</label>
                 <div class="position-relative">
                     <input
                         type="password"
@@ -68,6 +69,7 @@
                         name="password"
                         class="form-control gk-input pe-5"
                         placeholder="Masukkan password"
+                        autocomplete="current-password"
                         required
                     >
                     <button
@@ -75,8 +77,9 @@
                         id="togglePasswordBtn"
                         class="btn btn-link position-absolute top-50 end-0 translate-middle-y text-muted text-decoration-none px-3"
                         aria-label="Tampilkan atau sembunyikan password"
+                        aria-pressed="false"
                     >
-                        <i class="bi bi-eye"></i>
+                        <i class="bi bi-eye" aria-hidden="true"></i>
                     </button>
                 </div>
             </div>
@@ -137,7 +140,8 @@ document.addEventListener('DOMContentLoaded', () => {
         toggleBtn.addEventListener('click', () => {
             const isHidden = pwdInput.type === 'password';
             pwdInput.type = isHidden ? 'text' : 'password';
-            toggleBtn.innerHTML = isHidden ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+            toggleBtn.setAttribute('aria-pressed', String(isHidden));
+            toggleBtn.innerHTML = isHidden ? '<i class="bi bi-eye-slash" aria-hidden="true"></i>' : '<i class="bi bi-eye" aria-hidden="true"></i>';
         });
     }
 
