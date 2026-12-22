@@ -82,7 +82,7 @@ class Cache extends BaseConfig
      * @var array{storePath?: string, mode?: int}
      */
     public array $file = [
-        'storePath' => '/tmp/',
+        'storePath' => WRITEPATH . 'cache/',
         'mode'      => 0640,
     ];
 
