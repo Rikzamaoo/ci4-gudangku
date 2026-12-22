@@ -123,10 +123,16 @@ Di banyak gudang skala kecil–menengah, pencatatan stok masih dilakukan secara 
 - Filter berdasarkan role dan status aktif, detail pengguna, reset password, serta tombol aktif/nonaktif akun.
 - **Proteksi Admin Terakhir:** Sistem menolak penonaktifan, penghapusan, atau penurunan role jika akun tersebut adalah Admin aktif terakhir.
 
-### 8. Performa Antarmuka & Custom CLI
-- **Navigasi PJAX *Zero-Blink*:** Berpindah menu tanpa *full-page refresh* dengan transisi konten *transform-only* (`translateY(6px) → 0`, **`opacity: 1` konstan** tanpa kedip), *sidebar pill glide* terisolasi (`.is-gliding` agar tidak bentrok dengan transisi CSS), progress bar compositor (`scaleX`), guard pembatalan request (`AbortController`), serta re-inisialisasi otomatis untuk grafik (tanpa kedip animasi ulang) & form transaksi dinamis.
-- **Aksesibilitas:** Mendukung navigasi keyboard, *focus ring* jelas, target sentuh minimal `44px` di layar kecil, dan `prefers-reduced-motion`.
-- **Custom Spark CLI:** `stock:low`, `stock:summary`, `stock:audit`, `report:export`, dan `user:reset-password` untuk operasional dan audit langsung dari terminal.
+### 8. Performa Antarmuka, Navigasi PJAX & Custom CLI
+- **Navigasi PJAX *Zero-Blink* (`public/assets/js/gudangku-ui.js`):**
+  - Berpindah menu internal tanpa *full-page refresh* dengan mengambil HTML tujuan via `fetch` dan menukar hanya area `#main-content`, `<title>`, serta judul/subjudul topbar.
+  - **Transisi *transform-only*:** Konten masuk dengan `translateY(6px) → 0` (`180ms cubic-bezier(0.22, 1, 0.36, 1)`) sementara `opacity` tetap **`1`** agar tidak pernah berkedip kosong.
+  - **Sidebar glide terisolasi:** Indikator aktif Cobalt Blue (`.gk-nav-glide`) meluncur `200ms` dengan class `.is-gliding` yang mematikan sementara transisi CSS lain pada `.nav-link` sehingga tidak terjadi konflik animasi.
+  - **Guard klik cepat (`AbortController`):** Request lama otomatis dibatalkan bila pengguna mengklik menu lain sebelum response tiba.
+  - **Re-inisialisasi otomatis:** Grafik Chart.js dirender instan (`skipAnimation = true`) saat kembali ke `/dashboard`, dan form dinamis (`initStockInForm`, `initStockOutForm`, `initAdjustmentsForm`) otomatis terpasang ulang.
+  - **Pengecualian unduhan (`data-no-pjax`):** Link file biner (PDF, Excel, CSV, Template CSV) dan `/logout` selalu diunduh/diakses langsung tanpa melalui PJAX.
+- **Aksesibilitas:** Mendukung navigasi keyboard, *focus ring* jelas, target sentuh minimal `44px` di layar kecil, `scrollbar-gutter: stable`, dan `prefers-reduced-motion`.
+- **Custom Spark CLI:** Tersedia 5 perintah khusus (`stock:low`, `stock:summary`, `stock:audit`, `report:export`, `user:reset-password`) yang seluruhnya mewarisi `BaseGudangkuCommand`.
 
 ---
 
@@ -151,13 +157,29 @@ Model (Query Builder, soft delete, filter & pagination)
 MySQL (13 tabel terelasi)
 ```
 
-Ringkasan mekanisme keamanan yang diterapkan:
-- **Password Hashing:** Menggunakan `password_hash(..., PASSWORD_DEFAULT)` dan `password_verify()`.
-- **Proteksi CSRF Global:** Aktif pada seluruh permintaan `POST`.
-- **Idempotency Token:** Mencegah duplikasi posting barang masuk dan barang keluar (`BaseController::verifySubmissionToken()`).
-- **Row Locking & Transaksi DB:** Mencegah *race condition* dan stok negatif saat transaksi bersamaan (`FOR UPDATE`).
-- **Penanganan Bentrok Nomor Transaksi:** Error duplikat `1062` ditangkap dan mengembalikan pesan ramah agar pengguna dapat menyimpan ulang dengan aman.
-- **Escaping Output & Anti Formula Injection:** Seluruh output view memakai `esc()`, export CSV menetralkan sel yang diawali `=`, `+`, `-`, `@`, `\t`, atau `\r`, dan export Excel menulis nilai tersebut secara eksplisit sebagai string (`DataType::TYPE_STRING`).
+### Tabel Perlindungan Keamanan Berlapis
+
+| Ancaman / Risiko | Mekanisme Perlindungan | Lokasi Implementasi |
+|---|---|---|
+| Akses tanpa login | `AuthFilter` mengarahkan tamu ke `/login` | `app/Filters/AuthFilter.php` |
+| Eskalasi hak akses (Petugas ke rute Admin) | `RoleFilter` (`role:admin`) mengembalikan HTTP `403` | `app/Filters/RoleFilter.php`, `app/Config/Routes.php` |
+| Pencurian/kebocoran password | `password_hash(..., PASSWORD_DEFAULT)` & `password_verify()` | `Auth.php`, `Users.php`, `Profile.php`, `UserResetPasswordCommand.php` |
+| Cross-Site Request Forgery (CSRF) | Filter `csrf` global pada seluruh `POST` | `app/Config/Filters.php` |
+| Transaksi ganda (double submit / replay) | Token idempotency sekali pakai di session (`hash_equals`) | `BaseController::verifySubmissionToken()` |
+| *Race condition* & stok minus | Transaksi `InnoDB` + *row locking* terurut (`FOR UPDATE`) | `app/Services/StockService.php` |
+| Bentrok nomor transaksi bersamaan | Penangkapan error duplikat `1062` dengan pesan ramah | `StockService::isDuplicateKeyError()` |
+| Cross-Site Scripting (XSS) | Escaping output dengan `esc()` di seluruh view | `app/Views/**/*.php` |
+| CSV & Excel *Formula Injection* | Prefiks `'` pada CSV & `DataType::TYPE_STRING` pada Excel untuk awalan `=`, `+`, `-`, `@`, `\t`, `\r` | `StockMonitoring::exportHistoryCsv()`, `ReportService::renderExcelBinary()` |
+| Upload CSV tidak valid / berbahaya | Validasi ukuran (≤ 2 MB), ekstensi `.csv`, header wajib, ≤ 500 baris, *all-or-nothing* rollback, baca dari temp path | `BaseController::readValidatedCsvUpload()` |
+
+### Mekanisme Transaksi Atomik (`StockService.php`)
+Setiap mutasi stok (`createStockIn`, `createStockOut`, `reverseStockIn`, `reverseStockOut`, dan penyesuaian stok) mengikuti urutan ketat berikut:
+1. Validasi input item (produk valid, kuantitas bulat `> 0`, harga `>= 0`).
+2. Mulai transaksi database (`$this->db->transBegin()`).
+3. Kunci baris produk dengan `SELECT ... FOR UPDATE` secara **berurutan berdasarkan ID** (`extractSortedProductIds`) untuk mencegah *deadlock*.
+4. Periksa kecukupan stok untuk transaksi keluar atau *reversal* barang masuk — jika `< 0`, lempar `RuntimeException` dan lakukan `transRollback()`.
+5. Perbarui `products.stock`, simpan header & detail transaksi, lalu tulis log ke `stock_movements`.
+6. Commit (`transCommit()`) hanya jika seluruh langkah sukses; bila terjadi error duplikat nomor transaksi (`1062`), transaksi di-*rollback* dan dikembalikan sebagai pesan ramah agar pengguna dapat menyimpan ulang.
 
 ---
 
@@ -344,31 +366,55 @@ Buka **`http://localhost:8080`** di browser.
 
 ## Perintah CLI (Spark)
 
-```powershell
-# Cek semua route & filter keamanan
-php spark routes
+Seluruh command custom berada di `app/Commands/` dan berada di grup `Gudangku`:
 
-# Cek status migrasi database
+| Command | Opsi / Argumen | Fungsi |
+|---|---|---|
+| `php spark stock:low` | `--status all\|low\|out` | Menampilkan daftar barang dengan stok habis (`out`) atau menipis (`low`), default `all`. |
+| `php spark stock:summary` | `--days <N>` (default `30`) | Menampilkan ringkasan stok gudang, nilai persediaan, dan aktivitas transaksi `N` hari terakhir. |
+| `php spark stock:audit` | *(tanpa opsi)* | Memverifikasi konsistensi `products.stock` terhadap log `stock_movements` dan mendeteksi stok negatif. |
+| `php spark report:export` | `--type`, `--format pdf\|xlsx`, `--from`, `--to`, `--out` | Mengekspor laporan (`products`, `stock`, `stock_in`, `stock_out`, `movements`) ke PDF/Excel (default simpan ke `writable/exports/`). |
+| `php spark user:reset-password` | `<username_or_email>` `--password <baru>` | Mereset password akun Admin/Petugas (min. 6 karakter; meminta input interaktif bila `--password` tidak diisi). |
+
+### Contoh Penggunaan
+```powershell
+# Bawaan CodeIgniter 4
+php spark routes
 php spark migrate:status
 
-# Cek barang dengan stok menipis atau habis (default: all)
+# Operasional & Monitoring Gudangku
 php spark stock:low
 php spark stock:low --status=low
 php spark stock:low --status=out
-
-# Tampilkan ringkasan stok, nilai persediaan, & aktivitas transaksi
-php spark stock:summary
 php spark stock:summary --days=7
-
-# Audit integritas stok (products.stock vs log stock_movements)
 php spark stock:audit
 
-# Export laporan ke PDF atau Excel langsung dari terminal
+# Export Laporan dari Terminal
 php spark report:export --type=stock --format=pdf
 php spark report:export --type=stock_in --format=xlsx --from=2026-12-01 --to=2026-12-31
 
-# Reset password akun (misalnya recovery akun Admin/Petugas)
+# Recovery Password Akun
 php spark user:reset-password admin --password=PasswordBaru123
+```
+
+---
+
+## Pengujian & Verifikasi Kualitas
+
+Rangkaian pengujian fitur berada di folder `tests/feature/`:
+- **`AllModulesTest.php`** — Pengujian end-to-end seluruh modul (auth, master data, transaksi, laporan).
+- **`UiModulesTest.php`** — Pengujian tampilan dan rute antarmuka.
+- **`CliCommandsTest.php`** — Pengujian perintah custom Spark CLI.
+- **`SchemaParityTest.php`** — Memastikan kolom & tabel penting (`stock_in_items.purchase_price`, `stock_adjustments`, enum `adjustment_in`/`adjustment_out`, serta query `StockInModel::getFilteredList()`) sinkron dengan database lokal.
+
+Pengecekan cepat yang dapat dijalankan kapan saja:
+```powershell
+# Jalankan seluruh test PHPUnit
+composer test
+
+# Cek status migrasi & konsistensi stok
+php spark migrate:status
+php spark stock:audit
 ```
 
 ---
