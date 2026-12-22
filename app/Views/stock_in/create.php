@@ -101,7 +101,7 @@
         <div class="gk-card">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                 <div>
-                    <h2 class="h6 fw-bold mb-1">Daftar Barang Masuk</h2>
+                    <h2 class="h6 fw-semibold mb-1">Daftar Barang Masuk</h2>
                     <p class="small text-secondary mb-0">Tambahkan satu atau beberapa barang dengan kuantitas bulat &gt; 0.</p>
                 </div>
                 <button type="button" class="gk-btn gk-btn-subtle gk-btn-sm" id="gkAddStockInRow">

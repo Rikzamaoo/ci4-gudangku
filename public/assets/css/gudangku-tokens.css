@@ -57,29 +57,29 @@
   --gk-font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --gk-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Layout & Spacing (8px / 4px base grid) */
+  /* Layout & Spacing (4px base grid) */
   --gk-sidebar-width: 256px;
-  --gk-topbar-height: 76px;
-  --gk-gap-bento: 20px;
+  --gk-topbar-height: 64px;
+  --gk-gap-bento: 16px;
 
-  /* Nested Corner Radius Scale */
-  --gk-radius-shell: 24px;
-  --gk-radius-card: 18px;
-  --gk-radius-nav: 14px;
-  --gk-radius-control: 10px;
+  /* Nested Corner Radius Scale (inner = outer - padding) */
+  --gk-radius-shell: 20px;
+  --gk-radius-card: 16px;
+  --gk-radius-nav: 8px;
+  --gk-radius-control: 8px;
   --gk-radius-pill: 9999px;
 
-  /* Elevation & Shadows */
-  --gk-shadow-card: 0 2px 12px rgba(20, 24, 36, 0.03);
-  --gk-shadow-card-hover: 0 10px 24px -8px rgba(20, 24, 36, 0.09);
-  --gk-shadow-primary: 0 10px 24px -6px rgba(59, 77, 240, 0.36);
-  --gk-shadow-nav: 0 6px 16px -4px rgba(59, 77, 240, 0.36);
-  --gk-shadow-topbar: 0 4px 16px -4px rgba(20, 24, 36, 0.06);
+  /* Neutral Light Elevation (no colored glows) */
+  --gk-shadow-card: 0 1px 2px rgba(20, 24, 36, 0.05);
+  --gk-shadow-card-hover: 0 4px 12px rgba(20, 24, 36, 0.07);
+  --gk-shadow-primary: 0 1px 2px rgba(20, 24, 36, 0.08);
+  --gk-shadow-nav: none;
+  --gk-shadow-topbar: 0 2px 8px rgba(20, 24, 36, 0.05);
 
-  /* Snappy Warehouse Motion */
+  /* Consistent Motion Curve */
   --gk-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --gk-ease-press: cubic-bezier(0.4, 0, 0.2, 1);
-  --gk-dur-fast: 120ms;
+  --gk-ease-press: cubic-bezier(0.22, 1, 0.36, 1);
+  --gk-dur-fast: 140ms;
   --gk-dur-base: 180ms;
   --gk-dur-modal: 220ms;
 }

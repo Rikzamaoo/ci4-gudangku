@@ -12,7 +12,7 @@
                     type="text"
                     name="search"
                     class="form-control gk-input"
-                    placeholder="Cari kode, nama supplier, atau PIC..."
+                    placeholder="Cari kode, nama supplier, atau PIC"
                     value="<?= esc($search ?? '') ?>"
                     aria-label="Cari kode, nama supplier, atau PIC"
                 >

@@ -19,10 +19,10 @@
 
 <div class="w-100 gk-standalone-page" style="max-width: 420px;">
     <div class="text-center mb-4">
-        <div class="d-inline-flex align-items-center justify-content-center gk-brand-mark mb-3" style="width: 48px; height: 48px; border-radius: 14px; font-size: 1.4rem;">
+        <div class="d-inline-flex align-items-center justify-content-center gk-brand-mark mb-3" style="width: 44px; height: 44px; border-radius: 12px; font-size: 1.25rem;">
             <i class="bi bi-box-seam-fill"></i>
         </div>
-        <h1 class="h4 fw-bold mb-1" style="letter-spacing: -0.02em;">Masuk ke Gudangku</h1>
+        <h1 class="h4 fw-semibold mb-1" style="letter-spacing: -0.015em;">Masuk ke Gudangku</h1>
         <p class="small text-secondary mb-0">Sistem Manajemen Inventaris &amp; Stok Gudang</p>
     </div>
 
@@ -93,8 +93,8 @@
         <?php if (defined('ENVIRONMENT') && ENVIRONMENT !== 'production'): ?>
             <div class="mt-4 pt-3 border-top" style="border-color: var(--gk-border) !important;">
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="small fw-semibold text-secondary">Akses Cepat Demo</span>
-                    <span class="gk-pill gk-pill-neutral">1-Klik</span>
+                    <span class="small fw-medium text-secondary">Akses Cepat Demo</span>
+                    <span class="font-mono-code text-muted" style="font-size: 0.75rem;">Lokal</span>
                 </div>
                 <div class="row g-2">
                     <div class="col-6">
@@ -105,7 +105,7 @@
                             data-demo-pass="Admin123!"
                             title="Login instan sebagai Admin"
                         >
-                            <i class="bi bi-shield-lock" style="color: var(--gk-primary);"></i>
+                            <i class="bi bi-shield-lock text-secondary"></i>
                             <span>Admin</span>
                         </button>
                     </div>
@@ -117,7 +117,7 @@
                             data-demo-pass="Petugas123!"
                             title="Login instan sebagai Petugas Gudang"
                         >
-                            <i class="bi bi-person-badge" style="color: var(--gk-success);"></i>
+                            <i class="bi bi-person-badge text-secondary"></i>
                             <span>Petugas</span>
                         </button>
                     </div>

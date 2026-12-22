@@ -36,7 +36,7 @@
             <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
                 <div>
                     <span class="gk-code-pill mb-2"><?= esc($product['code']) ?></span>
-                    <h2 class="h5 fw-bold mb-1"><?= esc($product['name']) ?></h2>
+                    <h2 class="h5 fw-semibold mb-1"><?= esc($product['name']) ?></h2>
                     <div class="small text-secondary"><?= esc($product['category_name'] ?? '-') ?></div>
                 </div>
                 <span class="gk-pill <?= ! empty($product['is_active']) ? 'gk-pill-success' : 'gk-pill-neutral' ?>">
@@ -80,7 +80,7 @@
         <div class="gk-card h-100">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <div>
-                    <h3 class="h6 fw-bold mb-1">Riwayat Pergerakan Stok Terakhir</h3>
+                    <h3 class="h6 fw-semibold mb-1">Riwayat Pergerakan Stok Terakhir</h3>
                     <p class="small text-secondary mb-0">10 mutasi stok terbaru untuk barang ini</p>
                 </div>
                 <a href="<?= site_url('/stock/history?product_id=' . $product['id']) ?>" class="gk-btn gk-btn-subtle gk-btn-sm">
@@ -110,7 +110,7 @@
                                 <tr>
                                     <td class="tabular-nums small text-nowrap"><?= date('d/m/Y H:i', strtotime((string) $mv['created_at'])) ?></td>
                                     <td><span class="gk-pill <?= $isPlus ? 'gk-pill-success' : 'gk-pill-warning' ?>"><?= esc($label) ?></span></td>
-                                    <td class="text-end tabular-nums fw-bold" style="color: <?= $isPlus ? 'var(--gk-success)' : 'var(--gk-danger)' ?>;">
+                                    <td class="text-end tabular-nums fw-semibold" style="color: <?= $isPlus ? 'var(--gk-success)' : 'var(--gk-danger)' ?>;">
                                         <?= $isPlus ? '+' : '-' ?><?= number_format((int) $mv['quantity'], 0, ',', '.') ?>
                                     </td>
                                     <td class="text-end tabular-nums fw-semibold"><?= number_format((int) $mv['balance_after'], 0, ',', '.') ?></td>

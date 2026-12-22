@@ -6,7 +6,7 @@
 <div class="gk-card" style="max-width: 720px;">
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
         <div>
-            <h2 class="h6 fw-bold mb-1">Unggah File CSV Supplier</h2>
+            <h2 class="h6 fw-semibold mb-1">Unggah File CSV Supplier</h2>
             <p class="small text-secondary mb-0">
                 Jika ada 1 baris tidak valid, seluruh import dibatalkan otomatis agar data tetap bersih.
             </p>

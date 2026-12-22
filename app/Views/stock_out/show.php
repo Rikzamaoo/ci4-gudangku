@@ -28,7 +28,7 @@
             <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4 pb-3 border-bottom" style="border-color: var(--gk-border-subtle) !important;">
                 <div>
                     <div class="text-muted small mb-1">Nomor Transaksi</div>
-                    <h2 class="h4 fw-bold font-mono-code mb-0"><?= esc($tx['transaction_number']) ?></h2>
+                    <h2 class="h4 fw-semibold font-mono-code mb-0"><?= esc($tx['transaction_number']) ?></h2>
                 </div>
                 <div>
                     <?php if ($isPosted): ?>
@@ -108,7 +108,7 @@
                         <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
                     </span>
                     <div>
-                        <h3 class="h6 fw-bold mb-0">Histori Reversal</h3>
+                        <h3 class="h6 fw-semibold mb-0">Histori Reversal</h3>
                         <p class="small text-secondary mb-0">Transaksi ini telah dibatalkan</p>
                     </div>
                 </div>
@@ -131,7 +131,7 @@
             </div>
         <?php elseif ($isPosted): ?>
             <div class="gk-card">
-                <h3 class="h6 fw-bold mb-1">Koreksi &amp; Pembatalan</h3>
+                <h3 class="h6 fw-semibold mb-1">Koreksi &amp; Pembatalan</h3>
                 <p class="small text-secondary mb-3">
                     Transaksi yang sudah diposting tidak dapat diedit atau dihapus langsung. Gunakan prosedur reversal untuk mengembalikan stok dan mencatat audit.
                 </p>
@@ -154,7 +154,7 @@
                                 name="reason"
                                 class="form-control gk-textarea <?= gk_invalid_class('reason') ?>"
                                 rows="3"
-                                placeholder="Jelaskan alasan pembatalan transaksi..."
+                                placeholder="Jelaskan alasan pembatalan transaksi"
                                 required
                             ><?= esc(old('reason', '')) ?></textarea>
                             <?php if ($err = gk_field_error('reason')): ?>

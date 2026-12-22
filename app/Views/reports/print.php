@@ -48,9 +48,8 @@
         }
         th {
             background: #F5F7FB;
-            font-size: 11px;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
+            font-size: 12px;
+            font-weight: 500;
         }
         .summary {
             display: flex;

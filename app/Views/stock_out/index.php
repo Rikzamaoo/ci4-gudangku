@@ -15,7 +15,7 @@
                     type="text"
                     name="search"
                     class="form-control gk-input"
-                    placeholder="Cari no. transaksi, tujuan, catatan..."
+                    placeholder="Cari no. transaksi, tujuan, catatan"
                     value="<?= esc($search ?? '') ?>"
                     aria-label="Cari transaksi barang keluar"
                 >
@@ -46,7 +46,7 @@
                 name="destination"
                 class="form-control gk-input"
                 style="max-width: 200px;"
-                placeholder="Filter tujuan/departemen..."
+                placeholder="Filter tujuan/departemen"
                 value="<?= esc($destination_filter ?? '') ?>"
                 aria-label="Filter tujuan pengeluaran"
             >

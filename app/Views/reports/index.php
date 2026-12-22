@@ -37,7 +37,7 @@
                 id="repSearch"
                 name="search"
                 class="form-control gk-input"
-                placeholder="SKU, nama barang, no. transaksi..."
+                placeholder="SKU, nama barang, no. transaksi"
                 value="<?= esc($filters['search'] ?? '') ?>"
             >
         </div>
@@ -107,7 +107,7 @@
 <div class="gk-card">
     <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
         <div>
-            <h2 class="h6 fw-bold mb-1"><?= esc($report['title']) ?></h2>
+            <h2 class="h6 fw-semibold mb-1"><?= esc($report['title']) ?></h2>
             <p class="small text-secondary mb-0">Periode: <?= esc($period_label) ?></p>
         </div>
 
