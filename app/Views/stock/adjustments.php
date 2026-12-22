@@ -201,29 +201,3 @@
 </div>
 
 <?= $this->endSection() ?>
-
-<?= $this->section('scripts') ?>
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    const sel = document.getElementById('adjProduct');
-    const sysInput = document.getElementById('adjSystemStock');
-    const actInput = document.getElementById('adjActualStock');
-    if (!sel || !sysInput) return;
-
-    const syncStock = () => {
-        const opt = sel.selectedOptions?.[0];
-        if (opt && opt.value) {
-            sysInput.value = `${opt.dataset.stock || '0'} ${opt.dataset.unit || ''}`.trim();
-            if (actInput && actInput.value === '0') {
-                actInput.value = opt.dataset.stock || '0';
-            }
-        } else {
-            sysInput.value = '-';
-        }
-    };
-
-    sel.addEventListener('change', syncStock);
-    syncStock();
-});
-</script>
-<?= $this->endSection() ?>

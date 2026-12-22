@@ -112,15 +112,16 @@ document.addEventListener('DOMContentLoaded', () => {
     onScroll();
   }
 
-  // 3. Smooth In-Shell PJAX Page Transitions & Sidebar Active Pill Glide
+  // 3. Smooth In-Shell PJAX Page Transitions (sidebar stays static)
   const progressBar = document.getElementById('gkNavProgress');
   const sidebarNav = document.querySelector('.gk-sidebar nav');
   const mainContent = document.getElementById('main-content');
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const EASE_ENTER = 'cubic-bezier(0.22, 1, 0.36, 1)';
   let activeNavController = null;
-  let activeGlideAnim = null;
   let activePageAnim = null;
+  let activeGlideAnim = null;
+  let activeStaggerAnims = [];
   let progressTimer = null;
 
   const setProgress = (ratio, visible = true) => {
@@ -138,9 +139,57 @@ document.addEventListener('DOMContentLoaded', () => {
       activePageAnim.cancel();
       activePageAnim = null;
     }
-    if (mainContent) {
-      mainContent.style.opacity = '';
-      mainContent.style.transform = '';
+    if (activeStaggerAnims.length > 0) {
+      activeStaggerAnims.forEach((anim) => anim.cancel());
+      activeStaggerAnims = [];
+    }
+  };
+
+  const runContentEntrance = () => {
+    if (!mainContent || typeof mainContent.animate !== 'function') return;
+
+    // Never drop to opacity: 0 — prevents blank flash / blink on swap
+    const enterKeyframes = prefersReducedMotion
+      ? [{ opacity: 0.96 }, { opacity: 1 }]
+      : [
+          { opacity: 0.92, transform: 'translateY(8px)' },
+          { opacity: 1, transform: 'translateY(0)' },
+        ];
+    const enterAnim = mainContent.animate(enterKeyframes, {
+      duration: prefersReducedMotion ? 100 : 240,
+      easing: EASE_ENTER,
+    });
+    activePageAnim = enterAnim;
+    enterAnim.onfinish = () => {
+      if (activePageAnim === enterAnim) activePageAnim = null;
+    };
+    enterAnim.oncancel = () => {
+      if (activePageAnim === enterAnim) activePageAnim = null;
+    };
+
+    // Subtle transform-only stagger on cards (no opacity: 0 flash, no double pop)
+    if (!prefersReducedMotion) {
+      const blocks = Array.from(
+        mainContent.querySelectorAll('.gk-kpi-hero, .gk-card')
+      ).slice(0, 6);
+
+      activeStaggerAnims = blocks.map((el, idx) => {
+        const anim = el.animate(
+          [
+            { transform: 'translateY(6px)' },
+            { transform: 'translateY(0)' },
+          ],
+          {
+            duration: 240,
+            delay: Math.min(idx * 25, 125),
+            easing: EASE_ENTER,
+          }
+        );
+        anim.onfinish = () => {
+          activeStaggerAnims = activeStaggerAnims.filter((a) => a !== anim);
+        };
+        return anim;
+      });
     }
   };
 
@@ -148,16 +197,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!el || el.textContent === newText) return;
     el.textContent = newText;
     if (typeof el.animate !== 'function') return;
-    if (prefersReducedMotion) {
-      el.animate([{ opacity: 0.6 }, { opacity: 1 }], { duration: 120, easing: 'ease' });
-      return;
-    }
     el.animate(
-      [
-        { opacity: 0.35, transform: 'translateY(3px)' },
-        { opacity: 1, transform: 'translateY(0)' },
-      ],
-      { duration: 220, easing: EASE_ENTER }
+      prefersReducedMotion
+        ? [{ opacity: 0.7 }, { opacity: 1 }]
+        : [
+            { opacity: 0.4, transform: 'translateY(3px)' },
+            { opacity: 1, transform: 'translateY(0)' },
+          ],
+      { duration: prefersReducedMotion ? 120 : 200, easing: EASE_ENTER }
     );
   };
 
@@ -165,6 +212,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (prefersReducedMotion || !sidebarNav || !newActive || prevTop === null || prevTop === newActive.offsetTop) {
       return;
     }
+
     const existingGlide = sidebarNav.querySelector('.gk-nav-glide');
     if (existingGlide) existingGlide.remove();
     if (activeGlideAnim) {
@@ -187,15 +235,14 @@ document.addEventListener('DOMContentLoaded', () => {
       ],
       { duration: 260, easing: EASE_ENTER }
     );
-    activeGlideAnim.onfinish = () => {
+
+    const cleanup = () => {
       newActive.classList.remove('is-gliding-target');
       glide.remove();
-      activeGlideAnim = null;
+      if (activeGlideAnim) activeGlideAnim = null;
     };
-    activeGlideAnim.oncancel = () => {
-      newActive.classList.remove('is-gliding-target');
-      glide.remove();
-    };
+    activeGlideAnim.onfinish = cleanup;
+    activeGlideAnim.oncancel = cleanup;
   };
 
   const syncSidebarFromDoc = (doc, targetHref) => {
@@ -207,7 +254,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const targetPath = new URL(targetHref, window.location.origin).pathname;
 
     sidebarNav.querySelectorAll('a.nav-link').forEach((link) => {
-      link.classList.remove('active', 'is-navigating', 'is-gliding-target');
+      link.classList.remove('active', 'is-gliding-target');
       if (fetchedActive && link.getAttribute('href') === fetchedActive.getAttribute('href')) {
         link.classList.add('active');
       }
@@ -252,8 +299,211 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 140);
   };
 
+  const initStockInForm = () => {
+    const tbody = document.getElementById('gkStockInRows');
+    const addBtn = document.getElementById('gkAddStockInRow');
+    const totalQtyEl = document.getElementById('gkTotalQty');
+    const grandTotalEl = document.getElementById('gkGrandTotal');
+    if (!tbody || !addBtn || addBtn.dataset.gkBound === '1') return;
+    addBtn.dataset.gkBound = '1';
+
+    const templateRow = tbody.querySelector('.gk-item-row')?.cloneNode(true);
+    const formatRupiah = (num) => 'Rp ' + Math.round(num).toLocaleString('id-ID');
+
+    const recalc = () => {
+      let sumQty = 0;
+      let sumTotal = 0;
+      const rows = tbody.querySelectorAll('.gk-item-row');
+      rows.forEach((row) => {
+        const select = row.querySelector('.gk-product-select');
+        const unitEl = row.querySelector('.gk-unit-badge');
+        const qtyInput = row.querySelector('.gk-qty-input');
+        const priceInput = row.querySelector('.gk-price-input');
+        const subEl = row.querySelector('.gk-row-subtotal');
+
+        const opt = select?.selectedOptions?.[0];
+        if (unitEl) unitEl.textContent = opt && opt.value ? (opt.dataset.unit || '-') : '-';
+
+        const qty = Math.max(0, parseInt(qtyInput?.value || '0', 10) || 0);
+        const price = Math.max(0, parseFloat(priceInput?.value || '0') || 0);
+        const sub = qty * price;
+        sumQty += qty;
+        sumTotal += sub;
+        if (subEl) subEl.textContent = formatRupiah(sub);
+
+        const rmBtn = row.querySelector('.gk-remove-row');
+        if (rmBtn) rmBtn.disabled = rows.length <= 1;
+      });
+      if (totalQtyEl) totalQtyEl.textContent = sumQty.toLocaleString('id-ID');
+      if (grandTotalEl) grandTotalEl.textContent = formatRupiah(sumTotal);
+    };
+
+    const bindRow = (row) => {
+      const select = row.querySelector('.gk-product-select');
+      const priceInput = row.querySelector('.gk-price-input');
+      const qtyInput = row.querySelector('.gk-qty-input');
+      const rmBtn = row.querySelector('.gk-remove-row');
+
+      select?.addEventListener('change', () => {
+        const opt = select.selectedOptions?.[0];
+        if (opt && opt.value && priceInput && (priceInput.value === '' || parseFloat(priceInput.value) === 0)) {
+          priceInput.value = opt.dataset.price || '0';
+        }
+        recalc();
+      });
+      qtyInput?.addEventListener('input', recalc);
+      priceInput?.addEventListener('input', recalc);
+      rmBtn?.addEventListener('click', () => {
+        if (tbody.querySelectorAll('.gk-item-row').length > 1) {
+          row.remove();
+          recalc();
+        }
+      });
+    };
+
+    tbody.querySelectorAll('.gk-item-row').forEach(bindRow);
+    recalc();
+
+    addBtn.addEventListener('click', () => {
+      if (!templateRow) return;
+      const clone = templateRow.cloneNode(true);
+      clone.querySelector('.gk-product-select').value = '';
+      clone.querySelector('.gk-qty-input').value = '1';
+      clone.querySelector('.gk-price-input').value = '0';
+      clone.querySelector('.gk-unit-badge').textContent = '-';
+      clone.querySelector('.gk-row-subtotal').textContent = 'Rp 0';
+      tbody.appendChild(clone);
+      bindRow(clone);
+      recalc();
+      clone.querySelector('.gk-product-select')?.focus();
+    });
+  };
+
+  const initStockOutForm = () => {
+    const tbody = document.getElementById('gkStockOutRows');
+    const addBtn = document.getElementById('gkAddStockOutRow');
+    const totalQtyEl = document.getElementById('gkOutTotalQty');
+    if (!tbody || !addBtn || addBtn.dataset.gkBound === '1') return;
+    addBtn.dataset.gkBound = '1';
+
+    const templateRow = tbody.querySelector('.gk-out-row')?.cloneNode(true);
+
+    const recalc = () => {
+      const rows = tbody.querySelectorAll('.gk-out-row');
+      const requestedByProduct = {};
+      let totalQty = 0;
+
+      rows.forEach((row) => {
+        const pid = row.querySelector('.gk-out-product')?.value || '';
+        const qty = Math.max(0, parseInt(row.querySelector('.gk-out-qty')?.value || '0', 10) || 0);
+        totalQty += qty;
+        if (pid) requestedByProduct[pid] = (requestedByProduct[pid] || 0) + qty;
+      });
+
+      rows.forEach((row) => {
+        const select = row.querySelector('.gk-out-product');
+        const stockEl = row.querySelector('.gk-available-stock');
+        const unitEl = row.querySelector('.gk-out-unit');
+        const qtyInput = row.querySelector('.gk-out-qty');
+        const checkEl = row.querySelector('.gk-stock-check');
+        const rmBtn = row.querySelector('.gk-remove-out-row');
+
+        const opt = select?.selectedOptions?.[0];
+        const pid = select?.value || '';
+        const qty = Math.max(0, parseInt(qtyInput?.value || '0', 10) || 0);
+
+        if (opt && pid) {
+          const avail = parseInt(opt.dataset.stock || '0', 10) || 0;
+          const totalNeeded = requestedByProduct[pid] || qty;
+          if (stockEl) stockEl.textContent = avail.toLocaleString('id-ID');
+          if (unitEl) unitEl.textContent = opt.dataset.unit || '';
+
+          if (avail <= 0) {
+            checkEl.className = 'gk-pill gk-pill-danger gk-stock-check';
+            checkEl.textContent = 'Stok Habis';
+          } else if (qty <= 0) {
+            checkEl.className = 'gk-pill gk-pill-warning gk-stock-check';
+            checkEl.textContent = 'Qty > 0';
+          } else if (totalNeeded > avail) {
+            checkEl.className = 'gk-pill gk-pill-danger gk-stock-check';
+            checkEl.textContent = `Melebihi stok (${avail})`;
+          } else {
+            checkEl.className = 'gk-pill gk-pill-success gk-stock-check';
+            checkEl.textContent = 'Stok Cukup';
+          }
+        } else {
+          if (stockEl) stockEl.textContent = '-';
+          if (unitEl) unitEl.textContent = '';
+          if (checkEl) {
+            checkEl.className = 'gk-pill gk-pill-neutral gk-stock-check';
+            checkEl.textContent = 'Pilih barang';
+          }
+        }
+        if (rmBtn) rmBtn.disabled = rows.length <= 1;
+      });
+      if (totalQtyEl) totalQtyEl.textContent = totalQty.toLocaleString('id-ID');
+    };
+
+    const bindRow = (row) => {
+      row.querySelector('.gk-out-product')?.addEventListener('change', recalc);
+      row.querySelector('.gk-out-qty')?.addEventListener('input', recalc);
+      row.querySelector('.gk-remove-out-row')?.addEventListener('click', () => {
+        if (tbody.querySelectorAll('.gk-out-row').length > 1) {
+          row.remove();
+          recalc();
+        }
+      });
+    };
+
+    tbody.querySelectorAll('.gk-out-row').forEach(bindRow);
+    recalc();
+
+    addBtn.addEventListener('click', () => {
+      if (!templateRow) return;
+      const clone = templateRow.cloneNode(true);
+      clone.querySelector('.gk-out-product').value = '';
+      clone.querySelector('.gk-out-qty').value = '1';
+      tbody.appendChild(clone);
+      bindRow(clone);
+      recalc();
+      clone.querySelector('.gk-out-product')?.focus();
+    });
+  };
+
+  const initAdjustmentsForm = () => {
+    const sel = document.getElementById('adjProduct');
+    const sysInput = document.getElementById('adjSystemStock');
+    const actInput = document.getElementById('adjActualStock');
+    if (!sel || !sysInput || sel.dataset.gkBound === '1') return;
+    sel.dataset.gkBound = '1';
+
+    const syncStock = () => {
+      const opt = sel.selectedOptions?.[0];
+      if (opt && opt.value) {
+        sysInput.value = `${opt.dataset.stock || '0'} ${opt.dataset.unit || ''}`.trim();
+        if (actInput && actInput.value === '0') {
+          actInput.value = opt.dataset.stock || '0';
+        }
+      } else {
+        sysInput.value = '-';
+      }
+    };
+
+    sel.addEventListener('change', syncStock);
+    syncStock();
+  };
+
+  const initPageForms = () => {
+    initStockInForm();
+    initStockOutForm();
+    initAdjustmentsForm();
+  };
+
+  initPageForms();
+
   const reinitDynamicWidgets = async (doc) => {
     if (!mainContent) return;
+    initPageForms();
     if (mainContent.querySelector('#gkTransactionsChart, #gkStockRadialChart')) {
       try {
         if (typeof Chart === 'undefined') {
@@ -341,7 +591,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const finalUrl = res.url || url;
       syncSidebarFromDoc(doc, finalUrl);
 
-      // Swap content directly, then run entrance motion after the page has switched
+      // Swap content and start entrance motion synchronously in the same task (zero blink before first paint)
       mainContent.innerHTML = nextMain.innerHTML;
 
       if (pushState && finalUrl !== window.location.href) {
@@ -350,32 +600,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
       window.scrollTo({ top: 0, behavior: 'instant' });
 
+      runContentEntrance();
+
       await reinitDynamicWidgets(doc);
-
-      if (typeof mainContent.animate === 'function') {
-        const enterKeyframes = prefersReducedMotion
-          ? [{ opacity: 0.85 }, { opacity: 1 }]
-          : [
-              { opacity: 0.72, transform: 'translateY(8px)' },
-              { opacity: 1, transform: 'translateY(0)' },
-            ];
-        const enterAnim = mainContent.animate(enterKeyframes, {
-          duration: prefersReducedMotion ? 120 : 240,
-          easing: EASE_ENTER,
-        });
-        activePageAnim = enterAnim;
-        enterAnim.onfinish = () => {
-          if (activePageAnim === enterAnim) {
-            activePageAnim = null;
-          }
-        };
-        enterAnim.oncancel = () => {
-          if (activePageAnim === enterAnim) {
-            activePageAnim = null;
-          }
-        };
-      }
-
       finishProgress();
     } catch (err) {
       if (err && err.name === 'AbortError') return;
