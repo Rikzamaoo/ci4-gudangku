@@ -13,15 +13,16 @@ html {
   scrollbar-gutter: stable;
 }
 
-.gk-content,
-.gk-standalone-page {
-  will-change: opacity, transform;
-}
-
 .gk-sidebar nav {
   position: relative;
 }
 
+.gk-sidebar .nav-link {
+  position: relative;
+  z-index: 1;
+}
+
+/* Sliding active pill overlay inside sidebar nav */
 .gk-nav-glide {
   position: absolute;
   left: 0;
@@ -34,15 +35,62 @@ html {
   will-change: transform;
 }
 
-.gk-sidebar .nav-link {
-  position: relative;
-  z-index: 1;
-}
-
 .gk-sidebar .nav-link.is-gliding-target {
   background-color: transparent !important;
   box-shadow: none !important;
-  transition: color var(--gk-dur-fast) ease;
+}
+
+/* Refined Motion Keyframes (compositor-only: transform & opacity, zero blank flash) */
+@keyframes gk-page-enter {
+  from {
+    opacity: 0.92;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.gk-standalone-page {
+  animation: gk-page-enter 320ms var(--gk-ease-out) both;
+}
+
+/* Smooth Bootstrap Modal & Dropdown Entrances */
+.modal.fade .modal-dialog {
+  transform: translateY(8px) scale(0.98);
+  transition: transform 220ms var(--gk-ease-out), opacity 180ms ease;
+}
+
+.modal.show .modal-dialog {
+  transform: translateY(0) scale(1);
+}
+
+.dropdown-menu.show {
+  animation: gk-dropdown-in 180ms var(--gk-ease-out) both;
+  transform-origin: top right;
+}
+
+@keyframes gk-dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Subtle fine-pointer hover step on buttons */
+@media (hover: hover) and (pointer: fine) {
+  .gk-btn:hover {
+    transform: translateY(-1px);
+  }
+
+  .gk-btn:active {
+    transform: translateY(0) scale(0.985);
+  }
 }
 
 body {
@@ -201,13 +249,6 @@ body {
 
 .gk-sidebar .nav-link.active:hover i {
   transform: none;
-}
-
-.gk-sidebar .nav-link.is-navigating {
-  background-color: var(--gk-primary-soft);
-  color: var(--gk-primary);
-  font-weight: 600;
-  transform: translateX(3px);
 }
 
 /* Bottom Obsidian Quick Action / Role Card (DealDeck bottom card adaptation) */
@@ -1224,18 +1265,27 @@ body {
   }
 
   .gk-content,
-  .gk-standalone-page {
+  .gk-standalone-page,
+  .dropdown-menu.show {
     animation: none !important;
     transform: none !important;
     will-change: auto;
+  }
+
+  .modal.fade .modal-dialog {
+    transition: opacity 120ms ease !important;
+    transform: none !important;
+  }
+
+  .gk-btn:hover {
+    transform: none !important;
   }
 
   .gk-card-interactive:hover,
   .gk-kpi-hero:hover,
   .gk-btn:active,
   .gk-circle-btn:active,
-  .gk-sidebar .nav-link:hover i,
-  .gk-sidebar .nav-link.is-navigating {
+  .gk-sidebar .nav-link:hover i {
     transform: none !important;
   }
 
@@ -1251,5 +1301,51 @@ body {
 
   .spinner-border {
     animation-duration: 1.5s !important;
+  }
+}
+
+/* ==========================================================================
+   Print Stylesheet (Clean Transaction Receipts)
+   ========================================================================== */
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    font-size: 12pt;
+  }
+
+  .gk-sidebar,
+  .gk-sidebar-backdrop,
+  .gk-topbar,
+  .gk-footer,
+  .gk-nav-progress,
+  .gk-breadcrumb,
+  .modal,
+  .alert .btn-close {
+    display: none !important;
+  }
+
+  .gk-main {
+    margin-left: 0 !important;
+  }
+
+  .gk-content {
+    padding: 0 !important;
+  }
+
+  .gk-card {
+    border: 1px solid #D1D5DB !important;
+    box-shadow: none !important;
+    border-radius: 6px !important;
+    padding: 16px !important;
+  }
+
+  .table-responsive {
+    overflow: visible !important;
+  }
+
+  .gk-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }
