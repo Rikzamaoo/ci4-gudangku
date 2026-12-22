@@ -117,8 +117,49 @@ document.addEventListener('DOMContentLoaded', () => {
   const sidebarNav = document.querySelector('.gk-sidebar nav');
   const mainContent = document.getElementById('main-content');
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const EASE_ENTER = 'cubic-bezier(0.22, 1, 0.36, 1)';
   let activeNavController = null;
   let activeGlideAnim = null;
+  let activePageAnim = null;
+  let progressTimer = null;
+
+  const setProgress = (ratio, visible = true) => {
+    if (!progressBar) return;
+    if (progressTimer) {
+      window.clearTimeout(progressTimer);
+      progressTimer = null;
+    }
+    progressBar.classList.toggle('is-active', visible);
+    progressBar.style.transform = `scaleX(${ratio})`;
+  };
+
+  const resetPageAnim = () => {
+    if (activePageAnim) {
+      activePageAnim.cancel();
+      activePageAnim = null;
+    }
+    if (mainContent) {
+      mainContent.style.opacity = '';
+      mainContent.style.transform = '';
+    }
+  };
+
+  const animateTopbarText = (el, newText) => {
+    if (!el || el.textContent === newText) return;
+    el.textContent = newText;
+    if (typeof el.animate !== 'function') return;
+    if (prefersReducedMotion) {
+      el.animate([{ opacity: 0.6 }, { opacity: 1 }], { duration: 120, easing: 'ease' });
+      return;
+    }
+    el.animate(
+      [
+        { opacity: 0.35, transform: 'translateY(3px)' },
+        { opacity: 1, transform: 'translateY(0)' },
+      ],
+      { duration: 220, easing: EASE_ENTER }
+    );
+  };
 
   const glideSidebarActive = (prevTop, newActive) => {
     if (prefersReducedMotion || !sidebarNav || !newActive || prevTop === null || prevTop === newActive.offsetTop) {
@@ -144,12 +185,16 @@ document.addEventListener('DOMContentLoaded', () => {
         { transform: `translateY(${deltaY}px)` },
         { transform: 'translateY(0)' },
       ],
-      { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+      { duration: 260, easing: EASE_ENTER }
     );
     activeGlideAnim.onfinish = () => {
       newActive.classList.remove('is-gliding-target');
       glide.remove();
       activeGlideAnim = null;
+    };
+    activeGlideAnim.oncancel = () => {
+      newActive.classList.remove('is-gliding-target');
+      glide.remove();
     };
   };
 
@@ -195,7 +240,211 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.appendChild(s);
   });
 
-  // 4. Anti Double-Submit Loading State for Forms
+  const finishProgress = () => {
+    if (!progressBar) return;
+    setProgress(1, true);
+    progressTimer = window.setTimeout(() => {
+      progressBar.classList.remove('is-active');
+      progressTimer = window.setTimeout(() => {
+        progressBar.style.transform = 'scaleX(0)';
+        progressTimer = null;
+      }, 180);
+    }, 140);
+  };
+
+  const reinitDynamicWidgets = async (doc) => {
+    if (!mainContent) return;
+    if (mainContent.querySelector('#gkTransactionsChart, #gkStockRadialChart')) {
+      try {
+        if (typeof Chart === 'undefined') {
+          await loadScriptOnce('https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js');
+        }
+        if (typeof window.gkInitDashboardCharts !== 'function') {
+          const chartScript = Array.from(doc.querySelectorAll('script[src]'))
+            .map((s) => s.getAttribute('src'))
+            .find((src) => src && src.includes('dashboard-charts.js'));
+          if (chartScript) {
+            await loadScriptOnce(chartScript);
+          }
+        }
+        if (typeof window.gkInitDashboardCharts === 'function') {
+          ['gkTransactionsChart', 'gkStockRadialChart'].forEach((id) => {
+            const canvas = document.getElementById(id);
+            const existing = canvas && typeof Chart.getChart === 'function' ? Chart.getChart(canvas) : null;
+            if (existing) existing.destroy();
+          });
+          window.gkInitDashboardCharts();
+        }
+      } catch {
+        // Ignore chart init errors if offline
+      }
+    }
+  };
+
+  const pjaxNavigate = async (url, { pushState = true } = {}) => {
+    if (!mainContent) {
+      window.location.href = url;
+      return;
+    }
+
+    if (activeNavController) {
+      activeNavController.abort();
+    }
+    activeNavController = new AbortController();
+
+    if (sidebar && sidebar.classList.contains('show')) {
+      toggleSidebar(false);
+    }
+    if (searchModal && window.bootstrap) {
+      const modalInstance = bootstrap.Modal.getInstance(searchModal);
+      if (modalInstance) modalInstance.hide();
+    }
+
+    setProgress(0.62, true);
+
+    try {
+      // Keep the current page 100% visible while fetching — eliminates exit blink
+      const res = await fetch(url, {
+        credentials: 'same-origin',
+        signal: activeNavController.signal,
+      });
+
+      const contentType = res.headers.get('content-type') || '';
+      if (!res.ok || !contentType.includes('text/html')) {
+        window.location.href = res.url || url;
+        return;
+      }
+
+      const html = await res.text();
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const nextMain = doc.getElementById('main-content');
+      const nextShell = doc.querySelector('.gk-shell');
+
+      if (!nextMain || !nextShell) {
+        window.location.href = res.url || url;
+        return;
+      }
+
+      // Cancel any previous in-flight page animation cleanly
+      resetPageAnim();
+
+      document.title = doc.title || document.title;
+
+      const nextTitle = doc.querySelector('.gk-page-title');
+      const curTitle = document.querySelector('.gk-page-title');
+      if (nextTitle && curTitle) animateTopbarText(curTitle, nextTitle.textContent);
+
+      const nextSub = doc.querySelector('.gk-page-subtitle');
+      const curSub = document.querySelector('.gk-page-subtitle');
+      if (nextSub && curSub) animateTopbarText(curSub, nextSub.textContent);
+
+      const finalUrl = res.url || url;
+      syncSidebarFromDoc(doc, finalUrl);
+
+      // Swap content directly, then run entrance motion after the page has switched
+      mainContent.innerHTML = nextMain.innerHTML;
+
+      if (pushState && finalUrl !== window.location.href) {
+        history.pushState({ gkPjax: true }, '', finalUrl);
+      }
+
+      window.scrollTo({ top: 0, behavior: 'instant' });
+
+      await reinitDynamicWidgets(doc);
+
+      if (typeof mainContent.animate === 'function') {
+        const enterKeyframes = prefersReducedMotion
+          ? [{ opacity: 0.85 }, { opacity: 1 }]
+          : [
+              { opacity: 0.72, transform: 'translateY(8px)' },
+              { opacity: 1, transform: 'translateY(0)' },
+            ];
+        const enterAnim = mainContent.animate(enterKeyframes, {
+          duration: prefersReducedMotion ? 120 : 240,
+          easing: EASE_ENTER,
+        });
+        activePageAnim = enterAnim;
+        enterAnim.onfinish = () => {
+          if (activePageAnim === enterAnim) {
+            activePageAnim = null;
+          }
+        };
+        enterAnim.oncancel = () => {
+          if (activePageAnim === enterAnim) {
+            activePageAnim = null;
+          }
+        };
+      }
+
+      finishProgress();
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      resetPageAnim();
+      window.location.href = url;
+    }
+  };
+
+  window.addEventListener('pageshow', () => {
+    setProgress(0, false);
+    resetPageAnim();
+  });
+
+  if (mainContent) {
+    history.replaceState({ gkPjax: true }, '', window.location.href);
+
+    window.addEventListener('popstate', () => {
+      pjaxNavigate(window.location.href, { pushState: false });
+    });
+
+    document.addEventListener('click', (e) => {
+      const link = e.target.closest('a[href]');
+      if (!link) return;
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      if (link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+      if (link.hasAttribute('data-bs-toggle') || link.hasAttribute('data-no-pjax')) return;
+
+      const rawHref = link.getAttribute('href') || '';
+      if (
+        !rawHref ||
+        rawHref.startsWith('#') ||
+        rawHref.startsWith('mailto:') ||
+        rawHref.startsWith('tel:') ||
+        rawHref.startsWith('javascript:') ||
+        rawHref.includes('/logout')
+      ) {
+        return;
+      }
+
+      let targetUrl;
+      try {
+        targetUrl = new URL(link.href, window.location.href);
+      } catch {
+        return;
+      }
+
+      if (targetUrl.origin !== window.location.origin) return;
+      if (targetUrl.href === window.location.href) return;
+
+      e.preventDefault();
+      pjaxNavigate(targetUrl.href, { pushState: true });
+    });
+
+    document.addEventListener('submit', (e) => {
+      const form = e.target;
+      if (!form || form.tagName !== 'FORM') return;
+      if ((form.getAttribute('method') || 'get').toLowerCase() !== 'get') return;
+      if (!mainContent.contains(form) || form.hasAttribute('data-no-pjax')) return;
+
+      e.preventDefault();
+      const action = form.getAttribute('action') || window.location.pathname;
+      const targetUrl = new URL(action, window.location.href);
+      const params = new URLSearchParams(new FormData(form));
+      targetUrl.search = params.toString();
+      pjaxNavigate(targetUrl.href, { pushState: true });
+    });
+  }
+
+  // 4. Anti Double-Submit Loading State for Forms (delegated for PJAX)
   const setButtonLoading = (btn, loadingText) => {
     if (!btn || btn.disabled) return;
     btn.disabled = true;
@@ -208,15 +457,15 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.replaceChildren(spinner, label);
   };
 
-  document.querySelectorAll('form[data-gk-submit]').forEach((form) => {
-    form.addEventListener('submit', () => {
-      const btn = form.querySelector('button[type="submit"]');
-      const loadingText = btn ? btn.getAttribute('data-loading-text') : '';
-      setButtonLoading(btn, loadingText || 'Menyimpan...');
-    });
+  document.addEventListener('submit', (e) => {
+    const form = e.target;
+    if (!form || form.tagName !== 'FORM' || !form.matches('form[data-gk-submit]')) return;
+    const btn = form.querySelector('button[type="submit"]');
+    const loadingText = btn ? btn.getAttribute('data-loading-text') : '';
+    setButtonLoading(btn, loadingText || 'Menyimpan...');
   });
 
-  // 5. Shared Confirmation Modal for Destructive Actions
+  // 5. Shared Confirmation Modal for Destructive Actions (delegated for PJAX)
   const confirmModalEl = document.getElementById('gkConfirmModal');
   if (confirmModalEl && window.bootstrap) {
     const confirmModal = bootstrap.Modal.getOrCreateInstance(confirmModalEl);
@@ -225,25 +474,25 @@ document.addEventListener('DOMContentLoaded', () => {
     const acceptBtn = document.getElementById('gkConfirmAcceptBtn');
     let pendingForm = null;
 
-    document.querySelectorAll('form[data-gk-confirm]').forEach((form) => {
-      form.addEventListener('submit', (e) => {
-        if (form.dataset.confirmed === 'true') {
-          return;
-        }
-        e.preventDefault();
-        pendingForm = form;
-        if (titleEl) {
-          titleEl.textContent = form.getAttribute('data-gk-confirm-title') || 'Konfirmasi Hapus';
-        }
-        if (msgEl) {
-          msgEl.textContent = form.getAttribute('data-gk-confirm-message') || 'Apakah Anda yakin ingin melanjutkan tindakan ini?';
-        }
-        if (acceptBtn) {
-          acceptBtn.disabled = false;
-          acceptBtn.textContent = form.getAttribute('data-gk-confirm-btn') || 'Ya, Hapus';
-        }
-        confirmModal.show();
-      });
+    document.addEventListener('submit', (e) => {
+      const form = e.target;
+      if (!form || form.tagName !== 'FORM' || !form.matches('form[data-gk-confirm]')) return;
+      if (form.dataset.confirmed === 'true') {
+        return;
+      }
+      e.preventDefault();
+      pendingForm = form;
+      if (titleEl) {
+        titleEl.textContent = form.getAttribute('data-gk-confirm-title') || 'Konfirmasi Hapus';
+      }
+      if (msgEl) {
+        msgEl.textContent = form.getAttribute('data-gk-confirm-message') || 'Apakah Anda yakin ingin melanjutkan tindakan ini?';
+      }
+      if (acceptBtn) {
+        acceptBtn.disabled = false;
+        acceptBtn.textContent = form.getAttribute('data-gk-confirm-btn') || 'Ya, Hapus';
+      }
+      confirmModal.show();
     });
 
     if (acceptBtn) {
