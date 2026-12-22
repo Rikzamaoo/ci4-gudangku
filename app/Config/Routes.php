@@ -37,6 +37,7 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
     // --- MONITORING & RIWAYAT STOK (Admin & Petugas: View) ---
     $routes->get('/stock', 'StockMonitoring::index');
     $routes->get('/stock/history', 'StockMonitoring::history');
+    $routes->get('/stock/history/export-csv', 'StockMonitoring::exportHistoryCsv');
 
     // --- LAPORAN (Admin & Petugas: View, Print, Export) ---
     $routes->get('/reports', 'Reports::index');
@@ -63,7 +64,10 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
         $routes->get('/stock/adjustments', 'StockMonitoring::adjustments');
         $routes->post('/stock/adjustments/create', 'StockMonitoring::createAdjustment');
 
-        // CRUD Kategori
+        // CRUD Kategori & Import CSV
+        $routes->get('/categories/import', 'Categories::importForm');
+        $routes->get('/categories/import/template', 'Categories::importTemplate');
+        $routes->post('/categories/import', 'Categories::import');
         $routes->get('/categories/new', 'Categories::new');
         $routes->post('/categories/create', 'Categories::create');
         $routes->get('/categories/edit/(:num)', 'Categories::edit/$1');
@@ -77,14 +81,20 @@ $routes->group('', ['filter' => 'auth'], function ($routes) {
         $routes->post('/units/update/(:num)', 'Units::update/$1');
         $routes->post('/units/delete/(:num)', 'Units::delete/$1');
 
-        // CRUD Supplier
+        // CRUD Supplier & Import CSV
+        $routes->get('/suppliers/import', 'Suppliers::importForm');
+        $routes->get('/suppliers/import/template', 'Suppliers::importTemplate');
+        $routes->post('/suppliers/import', 'Suppliers::import');
         $routes->get('/suppliers/new', 'Suppliers::new');
         $routes->post('/suppliers/create', 'Suppliers::create');
         $routes->get('/suppliers/edit/(:num)', 'Suppliers::edit/$1');
         $routes->post('/suppliers/update/(:num)', 'Suppliers::update/$1');
         $routes->post('/suppliers/delete/(:num)', 'Suppliers::delete/$1');
 
-        // CRUD Produk
+        // CRUD Produk & Import CSV
+        $routes->get('/products/import', 'Products::importForm');
+        $routes->get('/products/import/template', 'Products::importTemplate');
+        $routes->post('/products/import', 'Products::import');
         $routes->get('/products/new', 'Products::new');
         $routes->post('/products/create', 'Products::create');
         $routes->get('/products/edit/(:num)', 'Products::edit/$1');
