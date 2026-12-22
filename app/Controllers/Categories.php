@@ -133,4 +133,129 @@ class Categories extends BaseController
         $this->categoryModel->delete($id);
         return redirect()->to('/categories')->with('success', 'Kategori berhasil dihapus.');
     }
+
+    public function importForm()
+    {
+        return view('categories/import', [
+            'title'       => 'Import Kategori (CSV)',
+            'subtitle'    => 'Tambahkan banyak kategori barang sekaligus dari file CSV secara transaksional',
+            'breadcrumbs' => [
+                ['label' => 'Dashboard', 'url' => site_url('/dashboard')],
+                ['label' => 'Kategori', 'url' => site_url('/categories')],
+                ['label' => 'Import CSV'],
+            ],
+        ]);
+    }
+
+    public function importTemplate()
+    {
+        $fp = fopen('php://temp', 'w+');
+        fwrite($fp, "\xEF\xBB\xBF");
+        fputcsv($fp, ['code', 'name', 'description', 'is_active']);
+        fputcsv($fp, ['KEMASAN', 'Kemasan & Packing', 'Kardus, lakban, bubble wrap', '1']);
+        fputcsv($fp, ['ATK', 'Alat Tulis Kantor', 'Kertas, pulpen, map', '1']);
+        rewind($fp);
+        $csv = (string) stream_get_contents($fp);
+        fclose($fp);
+
+        return $this->response
+            ->setHeader('Content-Type', 'text/csv; charset=UTF-8')
+            ->setHeader('Content-Disposition', 'attachment; filename="template-import-kategori.csv"')
+            ->setBody($csv);
+    }
+
+    public function import()
+    {
+        $parsed = $this->readValidatedCsvUpload(['code', 'name']);
+        if ($parsed['error'] !== null) {
+            return redirect()->to('/categories/import')->with('error', $parsed['error']);
+        }
+
+        $headerMap     = $parsed['headerMap'];
+        $existingCodes = [];
+        foreach ($this->categoryModel->select('code')->withDeleted()->findAll() as $c) {
+            $existingCodes[strtoupper(trim((string) $c['code']))] = true;
+        }
+
+        $seenInCsv  = [];
+        $rowsToSave = [];
+        $errors     = [];
+
+        foreach ($parsed['rows'] as $entry) {
+            $lineNum = $entry['line'];
+            $row     = $entry['data'];
+            $get     = static fn (string $k): string => isset($headerMap[$k]) ? trim((string) ($row[$headerMap[$k]] ?? '')) : '';
+
+            $code   = $get('code');
+            $name   = $get('name');
+            $desc   = $get('description');
+            $actRaw = $get('is_active');
+
+            $codeKey = strtoupper($code);
+            if ($code === '' || mb_strlen($code) > 50) {
+                $errors[] = "Baris {$lineNum}: kode kategori wajib diisi (maks. 50 karakter).";
+            } elseif (isset($seenInCsv[$codeKey])) {
+                $errors[] = "Baris {$lineNum}: kode kategori '{$code}' duplikat di dalam file CSV.";
+            } elseif (isset($existingCodes[$codeKey])) {
+                $errors[] = "Baris {$lineNum}: kode kategori '{$code}' sudah terdaftar di database.";
+            } else {
+                $seenInCsv[$codeKey] = true;
+            }
+
+            if (mb_strlen($name) < 2 || mb_strlen($name) > 100) {
+                $errors[] = "Baris {$lineNum}: nama kategori wajib 2–100 karakter.";
+            }
+
+            $isActive = 1;
+            if ($actRaw !== '') {
+                if ($actRaw !== '0' && $actRaw !== '1') {
+                    $errors[] = "Baris {$lineNum}: kolom is_active hanya menerima 0 atau 1.";
+                } else {
+                    $isActive = (int) $actRaw;
+                }
+            }
+
+            if (empty($errors)) {
+                $rowsToSave[] = [
+                    'code'        => $code,
+                    'name'        => $name,
+                    'description' => $desc !== '' ? $desc : null,
+                    'is_active'   => $isActive,
+                ];
+            }
+        }
+
+        if (! empty($errors)) {
+            $shown = array_slice($errors, 0, 20);
+            if (count($errors) > 20) {
+                $shown[] = '...dan ' . (count($errors) - 20) . ' error lainnya.';
+            }
+
+            return redirect()->to('/categories/import')->with('import_errors', $shown);
+        }
+
+        if (empty($rowsToSave)) {
+            return redirect()->to('/categories/import')->with('error', 'Tidak ada baris data kategori yang dapat diimpor.');
+        }
+
+        $db = \Config\Database::connect();
+        $db->transBegin();
+        try {
+            foreach ($rowsToSave as $payload) {
+                if (! $this->categoryModel->insert($payload)) {
+                    throw new \RuntimeException('Gagal menyimpan kategori ' . $payload['code'] . '.');
+                }
+            }
+            if ($db->transStatus() === false) {
+                throw new \RuntimeException('Transaksi import kategori gagal diselesaikan.');
+            }
+            $db->transCommit();
+        } catch (\Throwable $e) {
+            $db->transRollback();
+
+            return redirect()->to('/categories/import')->with('error', 'Import dibatalkan: ' . $e->getMessage());
+        }
+
+        return redirect()->to('/categories')->with('success', 'Berhasil mengimpor ' . count($rowsToSave) . ' kategori.');
+    }
 }
