@@ -183,4 +183,232 @@ class Products extends BaseController
         $this->productModel->delete($id);
         return redirect()->to('/products')->with('success', 'Produk berhasil dihapus.');
     }
+
+    public function importForm()
+    {
+        return view('products/import', [
+            'title'       => 'Import Produk (CSV)',
+            'subtitle'    => 'Tambahkan banyak master barang sekaligus dari file CSV secara transaksional',
+            'breadcrumbs' => [
+                ['label' => 'Dashboard', 'url' => site_url('/dashboard')],
+                ['label' => 'Data Barang', 'url' => site_url('/products')],
+                ['label' => 'Import CSV'],
+            ],
+        ]);
+    }
+
+    public function importTemplate()
+    {
+        $fp = fopen('php://temp', 'w+');
+        fwrite($fp, "\xEF\xBB\xBF");
+        fputcsv($fp, ['code', 'name', 'category_code', 'unit_code', 'purchase_price', 'stock_minimum', 'description', 'is_active']);
+        fputcsv($fp, ['SKU-CONTOH-01', 'Kardus Polos Besar', 'KEMASAN', 'PCS', '5000', '20', 'Kardus 40x40cm', '1']);
+        fputcsv($fp, ['SKU-CONTOH-02', 'Lakban Bening 48mm', 'KEMASAN', 'ROL', '12000', '10', 'Lakban bening 90 yard', '1']);
+        rewind($fp);
+        $csv = (string) stream_get_contents($fp);
+        fclose($fp);
+
+        return $this->response
+            ->setHeader('Content-Type', 'text/csv; charset=UTF-8')
+            ->setHeader('Content-Disposition', 'attachment; filename="template-import-produk.csv"')
+            ->setBody($csv);
+    }
+
+    public function import()
+    {
+        $file = $this->request->getFile('csv_file');
+        if (! $file || ! $file->isValid() || $file->hasMoved()) {
+            return redirect()->to('/products/import')->with('error', 'File CSV wajib diunggah dan tidak boleh rusak.');
+        }
+
+        if ($file->getSizeByUnit('kb') > 2048) {
+            return redirect()->to('/products/import')->with('error', 'Ukuran file CSV maksimal 2 MB.');
+        }
+
+        if (strtolower((string) $file->getClientExtension()) !== 'csv') {
+            return redirect()->to('/products/import')->with('error', 'Format file harus .csv.');
+        }
+
+        $handle = fopen($file->getTempName(), 'r');
+        if ($handle === false) {
+            return redirect()->to('/products/import')->with('error', 'File CSV tidak dapat dibaca.');
+        }
+
+        $header = fgetcsv($handle);
+        if (! is_array($header) || empty($header)) {
+            fclose($handle);
+
+            return redirect()->to('/products/import')->with('error', 'File CSV kosong atau tidak memiliki baris header.');
+        }
+
+        // Hapus UTF-8 BOM pada kolom pertama jika ada
+        $header[0] = (string) preg_replace('/^\xEF\xBB\xBF/', '', (string) $header[0]);
+        $headerMap = [];
+        foreach ($header as $idx => $col) {
+            $headerMap[strtolower(trim((string) $col))] = $idx;
+        }
+
+        $requiredCols = ['code', 'name', 'category_code', 'unit_code'];
+        foreach ($requiredCols as $req) {
+            if (! array_key_exists($req, $headerMap)) {
+                fclose($handle);
+
+                return redirect()->to('/products/import')->with(
+                    'error',
+                    "Header CSV tidak lengkap. Kolom wajib: " . implode(', ', $requiredCols) . '.'
+                );
+            }
+        }
+
+        $categoryMap = [];
+        foreach ($this->categoryModel->where('is_active', InventoryConstants::STATUS_ACTIVE)->findAll() as $cat) {
+            $categoryMap[strtoupper(trim((string) $cat['code']))] = (int) $cat['id'];
+        }
+
+        $unitMap = [];
+        foreach ($this->unitModel->where('is_active', InventoryConstants::STATUS_ACTIVE)->findAll() as $unit) {
+            $unitMap[strtoupper(trim((string) $unit['code']))] = (int) $unit['id'];
+        }
+
+        $existingCodes = [];
+        foreach ($this->productModel->select('code')->withDeleted()->findAll() as $p) {
+            $existingCodes[strtoupper(trim((string) $p['code']))] = true;
+        }
+
+        $seenInCsv    = [];
+        $rowsToSave   = [];
+        $errors       = [];
+        $dataRowCount = 0;
+        $lineNum      = 1;
+
+        while (($row = fgetcsv($handle)) !== false) {
+            $lineNum++;
+            // Lewati baris kosong penuh
+            if (count(array_filter($row, static fn ($v) => trim((string) $v) !== '')) === 0) {
+                continue;
+            }
+
+            $dataRowCount++;
+            if ($dataRowCount > 500) {
+                fclose($handle);
+
+                return redirect()->to('/products/import')->with('error', 'Jumlah baris data maksimal 500 baris per import.');
+            }
+
+            $get = static function (string $key) use ($row, $headerMap): string {
+                return isset($headerMap[$key]) ? trim((string) ($row[$headerMap[$key]] ?? '')) : '';
+            };
+
+            $code     = $get('code');
+            $name     = $get('name');
+            $catCode  = strtoupper($get('category_code'));
+            $unitCode = strtoupper($get('unit_code'));
+            $priceRaw = $get('purchase_price');
+            $minRaw   = $get('stock_minimum');
+            $desc     = $get('description');
+            $actRaw   = $get('is_active');
+
+            $codeKey = strtoupper($code);
+            if ($code === '' || mb_strlen($code) > 50) {
+                $errors[] = "Baris {$lineNum}: kode SKU wajib diisi (maks. 50 karakter).";
+            } elseif (isset($seenInCsv[$codeKey])) {
+                $errors[] = "Baris {$lineNum}: kode SKU '{$code}' duplikat di dalam file CSV.";
+            } elseif (isset($existingCodes[$codeKey])) {
+                $errors[] = "Baris {$lineNum}: kode SKU '{$code}' sudah terdaftar di database.";
+            } else {
+                $seenInCsv[$codeKey] = true;
+            }
+
+            if (mb_strlen($name) < 2 || mb_strlen($name) > 150) {
+                $errors[] = "Baris {$lineNum}: nama barang wajib 2–150 karakter.";
+            }
+
+            if ($catCode === '' || ! isset($categoryMap[$catCode])) {
+                $errors[] = "Baris {$lineNum}: kode kategori '{$catCode}' tidak ditemukan atau nonaktif.";
+            }
+
+            if ($unitCode === '' || ! isset($unitMap[$unitCode])) {
+                $errors[] = "Baris {$lineNum}: kode satuan '{$unitCode}' tidak ditemukan atau nonaktif.";
+            }
+
+            $price = 0.0;
+            if ($priceRaw !== '') {
+                if (! is_numeric($priceRaw) || (float) $priceRaw < 0) {
+                    $errors[] = "Baris {$lineNum}: harga beli harus angka >= 0.";
+                } else {
+                    $price = round((float) $priceRaw, 2);
+                }
+            }
+
+            $stockMin = 0;
+            if ($minRaw !== '') {
+                if (! ctype_digit($minRaw)) {
+                    $errors[] = "Baris {$lineNum}: stok minimum harus bilangan bulat >= 0.";
+                } else {
+                    $stockMin = (int) $minRaw;
+                }
+            }
+
+            $isActive = InventoryConstants::STATUS_ACTIVE;
+            if ($actRaw !== '') {
+                if ($actRaw !== '0' && $actRaw !== '1') {
+                    $errors[] = "Baris {$lineNum}: kolom is_active hanya menerima 0 atau 1.";
+                } else {
+                    $isActive = (int) $actRaw;
+                }
+            }
+
+            if (empty($errors)) {
+                $rowsToSave[] = [
+                    'code'           => $code,
+                    'name'           => $name,
+                    'category_id'    => $categoryMap[$catCode],
+                    'unit_id'        => $unitMap[$unitCode],
+                    'purchase_price' => $price,
+                    'stock_minimum'  => $stockMin,
+                    'description'    => $desc !== '' ? $desc : null,
+                    'stock'          => 0,
+                    'is_active'      => $isActive,
+                ];
+            }
+        }
+
+        fclose($handle);
+
+        if (! empty($errors)) {
+            $shown = array_slice($errors, 0, 20);
+            if (count($errors) > 20) {
+                $shown[] = '...dan ' . (count($errors) - 20) . ' error lainnya.';
+            }
+
+            return redirect()->to('/products/import')->with('import_errors', $shown);
+        }
+
+        if (empty($rowsToSave)) {
+            return redirect()->to('/products/import')->with('error', 'Tidak ada baris data barang yang dapat diimpor.');
+        }
+
+        $db = \Config\Database::connect();
+        $db->transBegin();
+
+        try {
+            foreach ($rowsToSave as $payload) {
+                if (! $this->productModel->insert($payload)) {
+                    throw new \RuntimeException('Gagal menyimpan barang ' . $payload['code'] . '.');
+                }
+            }
+
+            if ($db->transStatus() === false) {
+                throw new \RuntimeException('Transaksi import barang gagal diselesaikan.');
+            }
+
+            $db->transCommit();
+        } catch (\Throwable $e) {
+            $db->transRollback();
+
+            return redirect()->to('/products/import')->with('error', 'Import dibatalkan: ' . $e->getMessage());
+        }
+
+        return redirect()->to('/products')->with('success', 'Berhasil mengimpor ' . count($rowsToSave) . ' barang.');
+    }
 }

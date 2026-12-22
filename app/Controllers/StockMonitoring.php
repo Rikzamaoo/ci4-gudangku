@@ -105,6 +105,64 @@ class StockMonitoring extends BaseController
         ]);
     }
 
+    public function exportHistoryCsv()
+    {
+        $productId    = $this->request->getGet('product_id');
+        $movementType = $this->request->getGet('movement_type');
+        $dateFrom     = $this->request->getGet('date_from');
+        $dateTo       = $this->request->getGet('date_to');
+        $search       = $this->request->getGet('search');
+
+        $rows = $this->movementModel->getAllFilteredHistory(
+            $productId ? (int) $productId : null,
+            $movementType !== null ? (string) $movementType : null,
+            $dateFrom !== null ? (string) $dateFrom : null,
+            $dateTo !== null ? (string) $dateTo : null,
+            $search !== null ? (string) $search : null
+        );
+
+        $labels = InventoryConstants::movementLabels();
+        $safeCell = static function ($value): string {
+            $str = (string) $value;
+            if ($str !== '' && in_array($str[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+                return "'" . $str;
+            }
+
+            return $str;
+        };
+
+        $fp = fopen('php://temp', 'w+');
+        fwrite($fp, "\xEF\xBB\xBF");
+        fputcsv($fp, ['Waktu', 'SKU', 'Nama Barang', 'Jenis Pergerakan', 'Qty', 'Stok Akhir', 'Satuan', 'Ref', 'Petugas', 'Catatan']);
+
+        foreach ($rows as $row) {
+            $type = (string) ($row['movement_type'] ?? '');
+            fputcsv($fp, [
+                $safeCell($row['created_at'] ?? ''),
+                $safeCell($row['product_code'] ?? ''),
+                $safeCell($row['product_name'] ?? ''),
+                $safeCell($labels[$type] ?? $type),
+                (int) ($row['quantity'] ?? 0),
+                (int) ($row['balance_after'] ?? 0),
+                $safeCell($row['unit_code'] ?? ''),
+                $safeCell(($row['reference_type'] ?? '') . '#' . ($row['reference_id'] ?? '')),
+                $safeCell($row['user_name'] ?? ''),
+                $safeCell($row['notes'] ?? ''),
+            ]);
+        }
+
+        rewind($fp);
+        $csv = (string) stream_get_contents($fp);
+        fclose($fp);
+
+        $filename = 'riwayat-stok-' . date('Ymd-His') . '.csv';
+
+        return $this->response
+            ->setHeader('Content-Type', 'text/csv; charset=UTF-8')
+            ->setHeader('Content-Disposition', 'attachment; filename="' . $filename . '"')
+            ->setBody($csv);
+    }
+
     public function adjustments()
     {
         $search   = $this->request->getGet('search');

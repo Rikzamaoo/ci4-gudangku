@@ -56,6 +56,11 @@ class StockService
         return is_array($row) ? $row : null;
     }
 
+    protected function isDuplicateKeyError(\Throwable $e): bool
+    {
+        return (int) $e->getCode() === 1062 || str_contains($e->getMessage(), 'Duplicate entry');
+    }
+
     /**
      * @return list<int>
      */
@@ -220,6 +225,9 @@ class StockService
             ];
         } catch (\Throwable $e) {
             $this->db->transRollback();
+            if ($this->isDuplicateKeyError($e)) {
+                throw new RuntimeException('Nomor transaksi baru saja dipakai pengguna lain. Silakan klik simpan kembali.', 0, $e);
+            }
             throw $e;
         }
     }
@@ -479,6 +487,9 @@ class StockService
             ];
         } catch (\Throwable $e) {
             $this->db->transRollback();
+            if ($this->isDuplicateKeyError($e)) {
+                throw new RuntimeException('Nomor transaksi baru saja dipakai pengguna lain. Silakan klik simpan kembali.', 0, $e);
+            }
             throw $e;
         }
     }

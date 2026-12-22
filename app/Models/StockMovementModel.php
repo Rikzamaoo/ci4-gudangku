@@ -32,17 +32,13 @@ class StockMovementModel extends Model
     ];
     protected $useTimestamps    = false;
 
-    /**
-     * @return array<int, array<string, mixed>>
-     */
-    public function getFilteredHistory(
+    protected function buildFilteredHistoryQuery(
         ?int $productId = null,
         ?string $movementType = null,
         ?string $dateFrom = null,
         ?string $dateTo = null,
-        ?string $search = null,
-        int $perPage = 15
-    ): array {
+        ?string $search = null
+    ): self {
         $builder = $this->select('stock_movements.*, products.code as product_code, products.name as product_name, units.code as unit_code, users.name as user_name')
             ->join('products', 'products.id = stock_movements.product_id', 'left')
             ->join('units', 'units.id = products.unit_id', 'left')
@@ -73,7 +69,40 @@ class StockMovementModel extends Model
                 ->groupEnd();
         }
 
-        return $builder->orderBy('stock_movements.id', 'DESC')->paginate($perPage, 'default');
+        return $builder;
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function getFilteredHistory(
+        ?int $productId = null,
+        ?string $movementType = null,
+        ?string $dateFrom = null,
+        ?string $dateTo = null,
+        ?string $search = null,
+        int $perPage = 15
+    ): array {
+        return $this->buildFilteredHistoryQuery($productId, $movementType, $dateFrom, $dateTo, $search)
+            ->orderBy('stock_movements.id', 'DESC')
+            ->paginate($perPage, 'default');
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function getAllFilteredHistory(
+        ?int $productId = null,
+        ?string $movementType = null,
+        ?string $dateFrom = null,
+        ?string $dateTo = null,
+        ?string $search = null,
+        int $limit = 5000
+    ): array {
+        // shortcut: batasi 5.000 baris per export, tingkatkan ke chunked streaming jika log audit > 50.000 baris
+        return $this->buildFilteredHistoryQuery($productId, $movementType, $dateFrom, $dateTo, $search)
+            ->orderBy('stock_movements.id', 'DESC')
+            ->findAll($limit);
     }
 
     /**

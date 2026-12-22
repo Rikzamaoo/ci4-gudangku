@@ -9,7 +9,7 @@
     }
 ?>
 
-<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 d-print-none">
     <a href="<?= site_url('/stock-out') ?>" class="gk-btn gk-btn-outline gk-btn-sm">
         <i class="bi bi-arrow-left" aria-hidden="true"></i>
         <span>Kembali ke Daftar Barang Keluar</span>

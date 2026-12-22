@@ -147,4 +147,141 @@ class Suppliers extends BaseController
         $this->supplierModel->delete($id);
         return redirect()->to('/suppliers')->with('success', 'Supplier berhasil dihapus.');
     }
+
+    public function importForm()
+    {
+        return view('suppliers/import', [
+            'title'       => 'Import Supplier (CSV)',
+            'subtitle'    => 'Tambahkan banyak data supplier sekaligus dari file CSV secara transaksional',
+            'breadcrumbs' => [
+                ['label' => 'Dashboard', 'url' => site_url('/dashboard')],
+                ['label' => 'Supplier', 'url' => site_url('/suppliers')],
+                ['label' => 'Import CSV'],
+            ],
+        ]);
+    }
+
+    public function importTemplate()
+    {
+        $fp = fopen('php://temp', 'w+');
+        fwrite($fp, "\xEF\xBB\xBF");
+        fputcsv($fp, ['code', 'name', 'contact_name', 'phone', 'email', 'address', 'notes', 'is_active']);
+        fputcsv($fp, ['SUP-CONTOH-01', 'PT Sumber Makmur', 'Budi Santoso', '08123456789', 'order@sumbermakmur.example', 'Jl. Industri No. 1', 'Pengiriman Senin-Jumat', '1']);
+        fputcsv($fp, ['SUP-CONTOH-02', 'CV Jaya Abadi', 'Siti Aminah', '08129876543', '', 'Kawasan Pergudangan A', '', '1']);
+        rewind($fp);
+        $csv = (string) stream_get_contents($fp);
+        fclose($fp);
+
+        return $this->response
+            ->setHeader('Content-Type', 'text/csv; charset=UTF-8')
+            ->setHeader('Content-Disposition', 'attachment; filename="template-import-supplier.csv"')
+            ->setBody($csv);
+    }
+
+    public function import()
+    {
+        $parsed = $this->readValidatedCsvUpload(['code', 'name']);
+        if ($parsed['error'] !== null) {
+            return redirect()->to('/suppliers/import')->with('error', $parsed['error']);
+        }
+
+        $headerMap     = $parsed['headerMap'];
+        $existingCodes = [];
+        foreach ($this->supplierModel->select('code')->withDeleted()->findAll() as $s) {
+            $existingCodes[strtoupper(trim((string) $s['code']))] = true;
+        }
+
+        $seenInCsv  = [];
+        $rowsToSave = [];
+        $errors     = [];
+
+        foreach ($parsed['rows'] as $entry) {
+            $lineNum = $entry['line'];
+            $row     = $entry['data'];
+            $get     = static fn (string $k): string => isset($headerMap[$k]) ? trim((string) ($row[$headerMap[$k]] ?? '')) : '';
+
+            $code    = $get('code');
+            $name    = $get('name');
+            $contact = $get('contact_name');
+            $phone   = $get('phone');
+            $email   = $get('email');
+            $address = $get('address');
+            $notes   = $get('notes');
+            $actRaw  = $get('is_active');
+
+            $codeKey = strtoupper($code);
+            if ($code === '' || mb_strlen($code) > 50) {
+                $errors[] = "Baris {$lineNum}: kode supplier wajib diisi (maks. 50 karakter).";
+            } elseif (isset($seenInCsv[$codeKey])) {
+                $errors[] = "Baris {$lineNum}: kode supplier '{$code}' duplikat di dalam file CSV.";
+            } elseif (isset($existingCodes[$codeKey])) {
+                $errors[] = "Baris {$lineNum}: kode supplier '{$code}' sudah terdaftar di database.";
+            } else {
+                $seenInCsv[$codeKey] = true;
+            }
+
+            if (mb_strlen($name) < 2 || mb_strlen($name) > 150) {
+                $errors[] = "Baris {$lineNum}: nama supplier wajib 2–150 karakter.";
+            }
+
+            if ($email !== '' && ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $errors[] = "Baris {$lineNum}: format email '{$email}' tidak valid.";
+            }
+
+            $isActive = 1;
+            if ($actRaw !== '') {
+                if ($actRaw !== '0' && $actRaw !== '1') {
+                    $errors[] = "Baris {$lineNum}: kolom is_active hanya menerima 0 atau 1.";
+                } else {
+                    $isActive = (int) $actRaw;
+                }
+            }
+
+            if (empty($errors)) {
+                $rowsToSave[] = [
+                    'code'         => $code,
+                    'name'         => $name,
+                    'contact_name' => $contact !== '' ? $contact : null,
+                    'phone'        => $phone !== '' ? $phone : null,
+                    'email'        => $email !== '' ? $email : null,
+                    'address'      => $address !== '' ? $address : null,
+                    'notes'        => $notes !== '' ? $notes : null,
+                    'is_active'    => $isActive,
+                ];
+            }
+        }
+
+        if (! empty($errors)) {
+            $shown = array_slice($errors, 0, 20);
+            if (count($errors) > 20) {
+                $shown[] = '...dan ' . (count($errors) - 20) . ' error lainnya.';
+            }
+
+            return redirect()->to('/suppliers/import')->with('import_errors', $shown);
+        }
+
+        if (empty($rowsToSave)) {
+            return redirect()->to('/suppliers/import')->with('error', 'Tidak ada baris data supplier yang dapat diimpor.');
+        }
+
+        $db = \Config\Database::connect();
+        $db->transBegin();
+        try {
+            foreach ($rowsToSave as $payload) {
+                if (! $this->supplierModel->insert($payload)) {
+                    throw new \RuntimeException('Gagal menyimpan supplier ' . $payload['code'] . '.');
+                }
+            }
+            if ($db->transStatus() === false) {
+                throw new \RuntimeException('Transaksi import supplier gagal diselesaikan.');
+            }
+            $db->transCommit();
+        } catch (\Throwable $e) {
+            $db->transRollback();
+
+            return redirect()->to('/suppliers/import')->with('error', 'Import dibatalkan: ' . $e->getMessage());
+        }
+
+        return redirect()->to('/suppliers')->with('success', 'Berhasil mengimpor ' . count($rowsToSave) . ' supplier.');
+    }
 }

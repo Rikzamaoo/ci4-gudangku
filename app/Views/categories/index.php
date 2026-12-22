@@ -32,10 +32,16 @@
         </form>
 
         <?php if (is_admin()): ?>
-            <a href="<?= site_url('/categories/new') ?>" class="gk-btn gk-btn-primary">
-                <i class="bi bi-plus-lg" aria-hidden="true"></i>
-                <span>Tambah Kategori</span>
-            </a>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="<?= site_url('/categories/import') ?>" class="gk-btn gk-btn-outline">
+                    <i class="bi bi-file-earmark-arrow-up" aria-hidden="true"></i>
+                    <span>Import CSV</span>
+                </a>
+                <a href="<?= site_url('/categories/new') ?>" class="gk-btn gk-btn-primary">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                    <span>Tambah Kategori</span>
+                </a>
+            </div>
         <?php endif; ?>
     </div>
 
