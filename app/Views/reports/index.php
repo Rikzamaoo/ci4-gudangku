@@ -116,11 +116,11 @@
                 <i class="bi bi-printer" aria-hidden="true"></i>
                 <span>Cetak</span>
             </a>
-            <a href="<?= site_url('/reports/export-pdf?' . $queryParams) ?>" class="gk-btn gk-btn-outline gk-btn-sm">
+            <a href="<?= site_url('/reports/export-pdf?' . $queryParams) ?>" class="gk-btn gk-btn-outline gk-btn-sm" data-no-pjax>
                 <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
                 <span>Export PDF</span>
             </a>
-            <a href="<?= site_url('/reports/export-excel?' . $queryParams) ?>" class="gk-btn gk-btn-primary gk-btn-sm">
+            <a href="<?= site_url('/reports/export-excel?' . $queryParams) ?>" class="gk-btn gk-btn-primary gk-btn-sm" data-no-pjax>
                 <i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>
                 <span>Export Excel</span>
             </a>
