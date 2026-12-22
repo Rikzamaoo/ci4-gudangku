@@ -146,19 +146,19 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const runContentEntrance = () => {
-    if (!mainContent || typeof mainContent.animate !== 'function') return;
+    if (!mainContent || typeof mainContent.animate !== 'function' || prefersReducedMotion) return;
 
-    // Never drop to opacity: 0 — prevents blank flash / blink on swap
-    const enterKeyframes = prefersReducedMotion
-      ? [{ opacity: 0.96 }, { opacity: 1 }]
-      : [
-          { opacity: 0.92, transform: 'translateY(8px)' },
-          { opacity: 1, transform: 'translateY(0)' },
-        ];
-    const enterAnim = mainContent.animate(enterKeyframes, {
-      duration: prefersReducedMotion ? 100 : 240,
-      easing: EASE_ENTER,
-    });
+    // Single subtle transform-only entrance (opacity stays 1 — zero flash / blink)
+    const enterAnim = mainContent.animate(
+      [
+        { transform: 'translateY(6px)' },
+        { transform: 'translateY(0)' },
+      ],
+      {
+        duration: 180,
+        easing: EASE_ENTER,
+      }
+    );
     activePageAnim = enterAnim;
     enterAnim.onfinish = () => {
       if (activePageAnim === enterAnim) activePageAnim = null;
@@ -166,46 +166,11 @@ document.addEventListener('DOMContentLoaded', () => {
     enterAnim.oncancel = () => {
       if (activePageAnim === enterAnim) activePageAnim = null;
     };
-
-    // Subtle transform-only stagger on cards (no opacity: 0 flash, no double pop)
-    if (!prefersReducedMotion) {
-      const blocks = Array.from(
-        mainContent.querySelectorAll('.gk-kpi-hero, .gk-card')
-      ).slice(0, 6);
-
-      activeStaggerAnims = blocks.map((el, idx) => {
-        const anim = el.animate(
-          [
-            { transform: 'translateY(6px)' },
-            { transform: 'translateY(0)' },
-          ],
-          {
-            duration: 240,
-            delay: Math.min(idx * 25, 125),
-            easing: EASE_ENTER,
-          }
-        );
-        anim.onfinish = () => {
-          activeStaggerAnims = activeStaggerAnims.filter((a) => a !== anim);
-        };
-        return anim;
-      });
-    }
   };
 
   const animateTopbarText = (el, newText) => {
     if (!el || el.textContent === newText) return;
     el.textContent = newText;
-    if (typeof el.animate !== 'function') return;
-    el.animate(
-      prefersReducedMotion
-        ? [{ opacity: 0.7 }, { opacity: 1 }]
-        : [
-            { opacity: 0.4, transform: 'translateY(3px)' },
-            { opacity: 1, transform: 'translateY(0)' },
-          ],
-      { duration: prefersReducedMotion ? 120 : 200, easing: EASE_ENTER }
-    );
   };
 
   const glideSidebarActive = (prevTop, newActive) => {
@@ -216,9 +181,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const existingGlide = sidebarNav.querySelector('.gk-nav-glide');
     if (existingGlide) existingGlide.remove();
     if (activeGlideAnim) {
-      activeGlideAnim.cancel();
+      const prev = activeGlideAnim;
       activeGlideAnim = null;
+      prev.cancel();
     }
+
+    const sidebarEl = sidebarNav.closest('.gk-sidebar');
+    if (sidebarEl) sidebarEl.classList.add('is-gliding');
 
     const deltaY = prevTop - newActive.offsetTop;
     const glide = document.createElement('div');
@@ -228,27 +197,37 @@ document.addEventListener('DOMContentLoaded', () => {
     newActive.classList.add('is-gliding-target');
     sidebarNav.appendChild(glide);
 
-    activeGlideAnim = glide.animate(
+    const anim = glide.animate(
       [
         { transform: `translateY(${deltaY}px)` },
         { transform: 'translateY(0)' },
       ],
-      { duration: 260, easing: EASE_ENTER }
+      { duration: 200, easing: EASE_ENTER }
     );
+    activeGlideAnim = anim;
 
     const cleanup = () => {
+      // Guard against stale oncancel wiping out a newer glide
+      if (activeGlideAnim !== anim) return;
+      activeGlideAnim = null;
       newActive.classList.remove('is-gliding-target');
       glide.remove();
-      if (activeGlideAnim) activeGlideAnim = null;
+      if (sidebarEl) {
+        void sidebarEl.offsetWidth;
+        sidebarEl.classList.remove('is-gliding');
+      }
     };
-    activeGlideAnim.onfinish = cleanup;
-    activeGlideAnim.oncancel = cleanup;
+    anim.onfinish = cleanup;
+    anim.oncancel = cleanup;
   };
 
   const syncSidebarFromDoc = (doc, targetHref) => {
     if (!sidebarNav) return;
     const oldActive = sidebarNav.querySelector('a.nav-link.active');
     const prevTop = oldActive ? oldActive.offsetTop : null;
+    const sidebarEl = sidebarNav.closest('.gk-sidebar');
+
+    if (sidebarEl) sidebarEl.classList.add('is-gliding');
 
     const fetchedActive = doc.querySelector('.gk-sidebar a.nav-link.active');
     const targetPath = new URL(targetHref, window.location.origin).pathname;
@@ -272,6 +251,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (newActive && prevTop !== null && prevTop !== newActive.offsetTop) {
       glideSidebarActive(prevTop, newActive);
+    } else if (sidebarEl) {
+      void sidebarEl.offsetWidth;
+      sidebarEl.classList.remove('is-gliding');
     }
   };
 
@@ -523,7 +505,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const existing = canvas && typeof Chart.getChart === 'function' ? Chart.getChart(canvas) : null;
             if (existing) existing.destroy();
           });
-          window.gkInitDashboardCharts();
+          // Skip chart grow animation on PJAX swaps so charts appear immediately without flashing empty
+          window.gkInitDashboardCharts(true);
         }
       } catch {
         // Ignore chart init errors if offline
@@ -570,8 +553,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const nextMain = doc.getElementById('main-content');
       const nextShell = doc.querySelector('.gk-shell');
 
-      if (!nextMain || !nextShell) {
-        window.location.href = res.url || url;
+      if (!nextMain || !nextShell || activeNavController.signal.aborted) {
+        if (!activeNavController.signal.aborted) {
+          window.location.href = res.url || url;
+        }
         return;
       }
 

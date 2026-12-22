@@ -463,12 +463,20 @@ class ReportService
             'alignment' => ['vertical' => Alignment::VERTICAL_CENTER],
         ]);
 
-        // Baris data
+        // Baris data (cegah formula injection untuk string berawalan =, +, -, @, tab, CR)
         $rowNum = $headerRow + 1;
         foreach ($report['rows'] as $row) {
             foreach ($row as $colIndex => $value) {
                 $colLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($colIndex + 1);
-                $sheet->setCellValue("{$colLetter}{$rowNum}", $value);
+                if (is_string($value) && $value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+                    $sheet->setCellValueExplicit(
+                        "{$colLetter}{$rowNum}",
+                        $value,
+                        \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING
+                    );
+                } else {
+                    $sheet->setCellValue("{$colLetter}{$rowNum}", $value);
+                }
             }
             $rowNum++;
         }
