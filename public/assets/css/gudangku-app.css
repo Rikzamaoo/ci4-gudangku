@@ -10,16 +10,12 @@
 
 html {
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
 }
 
 .gk-content,
 .gk-standalone-page {
-  transition: opacity 120ms var(--gk-ease-press), transform 120ms var(--gk-ease-press);
-}
-
-.gk-page-leaving {
-  opacity: 0 !important;
-  transform: translateY(-4px) !important;
+  will-change: opacity, transform;
 }
 
 .gk-sidebar nav {
@@ -35,6 +31,7 @@ html {
   box-shadow: var(--gk-shadow-nav);
   pointer-events: none;
   z-index: 0;
+  will-change: transform;
 }
 
 .gk-sidebar .nav-link {
@@ -45,6 +42,7 @@ html {
 .gk-sidebar .nav-link.is-gliding-target {
   background-color: transparent !important;
   box-shadow: none !important;
+  transition: color var(--gk-dur-fast) ease;
 }
 
 body {
@@ -79,16 +77,18 @@ body {
   outline-offset: 2px;
 }
 
-/* Top Navigation Progress Bar */
+/* Top Navigation Progress Bar (compositor-only scaleX) */
 .gk-nav-progress {
   position: fixed;
   top: 0;
   left: 0;
   height: 2px;
-  width: 0%;
+  width: 100%;
   background: var(--gk-primary);
+  transform-origin: left center;
+  transform: scaleX(0);
   z-index: 2000;
-  transition: width 220ms var(--gk-ease-out), opacity 180ms ease;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
   opacity: 0;
   pointer-events: none;
 }
@@ -1226,7 +1226,8 @@ body {
   .gk-content,
   .gk-standalone-page {
     animation: none !important;
-    transition: none !important;
+    transform: none !important;
+    will-change: auto;
   }
 
   .gk-card-interactive:hover,
