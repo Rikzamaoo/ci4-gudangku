@@ -88,6 +88,21 @@
                 </a>
             <?php endif; ?>
         </form>
+
+        <?php
+            $exportQuery = array_filter([
+                'product_id'    => $productFilter,
+                'movement_type' => $typeFilter,
+                'date_from'     => $date_from ?? '',
+                'date_to'       => $date_to ?? '',
+                'search'        => $search ?? '',
+            ], static fn ($v) => $v !== null && $v !== '');
+            $exportUrl = site_url('/stock/history/export-csv') . (! empty($exportQuery) ? '?' . http_build_query($exportQuery) : '');
+        ?>
+        <a href="<?= esc($exportUrl) ?>" class="gk-btn gk-btn-outline" data-no-pjax>
+            <i class="bi bi-download" aria-hidden="true"></i>
+            <span>Export CSV</span>
+        </a>
     </div>
 
     <?php if (! empty($movements)): ?>
