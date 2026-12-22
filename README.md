@@ -116,7 +116,7 @@ Di banyak gudang skala kecil–menengah, pencatatan stok masih dilakukan secara 
 ### 6. Pusat Laporan (`/reports`)
 - Pilihan jenis laporan: **Data Barang**, **Stok Terkini**, **Barang Masuk**, **Barang Keluar**, dan **Pergerakan Stok**.
 - Filter rentang tanggal, kategori, barang, dan kata kunci.
-- Mendukung **Tampilan Cetak**, **Export PDF** (`Dompdf`), dan **Export Excel `.xlsx`** (`PhpSpreadsheet`).
+- Mendukung **Tampilan Cetak**, **Export PDF** (`Dompdf`), dan **Export Excel `.xlsx`** (`PhpSpreadsheet`) dengan atribut `data-no-pjax` (unduhan langsung tanpa *double-fetch* PJAX) serta proteksi *formula injection* pada sel teks Excel (`DataType::TYPE_STRING`).
 
 ### 7. Manajemen Pengguna (`/users`, Admin)
 - CRUD akun Admin dan Petugas Gudang.
@@ -124,9 +124,9 @@ Di banyak gudang skala kecil–menengah, pencatatan stok masih dilakukan secara 
 - **Proteksi Admin Terakhir:** Sistem menolak penonaktifan, penghapusan, atau penurunan role jika akun tersebut adalah Admin aktif terakhir.
 
 ### 8. Performa Antarmuka & Custom CLI
-- **Navigasi PJAX *Zero-Blink*:** Berpindah menu tanpa *full-page refresh* dengan animasi masuk halus (`opacity: 0.92 → 1` + `translateY`), *sidebar pill glide*, progress bar compositor (`scaleX`), dan re-inisialisasi otomatis untuk grafik & form transaksi dinamis.
+- **Navigasi PJAX *Zero-Blink*:** Berpindah menu tanpa *full-page refresh* dengan transisi konten *transform-only* (`translateY(6px) → 0`, **`opacity: 1` konstan** tanpa kedip), *sidebar pill glide* terisolasi (`.is-gliding` agar tidak bentrok dengan transisi CSS), progress bar compositor (`scaleX`), guard pembatalan request (`AbortController`), serta re-inisialisasi otomatis untuk grafik (tanpa kedip animasi ulang) & form transaksi dinamis.
 - **Aksesibilitas:** Mendukung navigasi keyboard, *focus ring* jelas, target sentuh minimal `44px` di layar kecil, dan `prefers-reduced-motion`.
-- **Custom Spark CLI (`php spark stock:low`):** Memeriksa daftar barang yang stoknya habis atau menipis langsung dari terminal.
+- **Custom Spark CLI:** `stock:low`, `stock:summary`, `stock:audit`, `report:export`, dan `user:reset-password` untuk operasional dan audit langsung dari terminal.
 
 ---
 
@@ -157,7 +157,7 @@ Ringkasan mekanisme keamanan yang diterapkan:
 - **Idempotency Token:** Mencegah duplikasi posting barang masuk dan barang keluar (`BaseController::verifySubmissionToken()`).
 - **Row Locking & Transaksi DB:** Mencegah *race condition* dan stok negatif saat transaksi bersamaan (`FOR UPDATE`).
 - **Penanganan Bentrok Nomor Transaksi:** Error duplikat `1062` ditangkap dan mengembalikan pesan ramah agar pengguna dapat menyimpan ulang dengan aman.
-- **Escaping Output & Anti Formula Injection:** Seluruh output view memakai `esc()`, dan export CSV menetralkan sel yang diawali `=`, `+`, `-`, `@`.
+- **Escaping Output & Anti Formula Injection:** Seluruh output view memakai `esc()`, export CSV menetralkan sel yang diawali `=`, `+`, `-`, `@`, `\t`, atau `\r`, dan export Excel menulis nilai tersebut secara eksplisit sebagai string (`DataType::TYPE_STRING`).
 
 ---
 
@@ -397,7 +397,7 @@ Urutan demo yang disarankan (±10 menit) agar seluruh nilai sistem terlihat jela
 - **Bagaimana jika ada salah input transaksi yang sudah diposting?** Menggunakan **Reversal** sehingga data lama tetap ada sebagai jejak audit dan saldo stok dikoreksi otomatis.
 - **Kenapa import CSV menolak seluruh file jika 1 baris salah?** Pendekatan *all-or-nothing* mencegah data masuk setengah-setengah yang membingungkan petugas.
 - **Apa keunggulan fitur CLI `php spark stock:low`?** Memungkinkan pengecekan cepat barang kritis langsung dari terminal atau dijadwalkan otomatis tanpa perlu membuka browser.
-- **Kenapa perpindahan halaman terasa mulus tanpa kedip?** Menggunakan PJAX *in-shell* dengan animasi masuk `opacity: 0.92 → 1` dan *sidebar glide*, sambil tetap mendukung tombol *Back/Forward* browser dan `prefers-reduced-motion`.
+- **Kenapa perpindahan halaman terasa mulus tanpa kedip?** Menggunakan PJAX *in-shell* dengan transisi konten *transform-only* (`opacity: 1` konstan, `translateY(6px) → 0`), *sidebar glide* terisolasi (`.is-gliding`), dan render instan grafik Chart.js saat kembali ke dashboard — tetap mendukung tombol *Back/Forward* browser dan `prefers-reduced-motion`.
 
 ---
 
