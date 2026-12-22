@@ -40,6 +40,11 @@ html {
   box-shadow: none !important;
 }
 
+.gk-sidebar.is-gliding .nav-link,
+.gk-sidebar.is-gliding .nav-link i {
+  transition: none !important;
+}
+
 /* Refined Motion Keyframes (compositor-only: transform & opacity, zero blank flash) */
 @keyframes gk-page-enter {
   from {
