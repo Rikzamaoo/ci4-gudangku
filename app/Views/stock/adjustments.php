@@ -23,7 +23,7 @@
     <!-- Form Prosedur Adjustment (Admin Only) -->
     <div class="col-12 col-lg-4">
         <div class="gk-card">
-            <h2 class="h6 fw-bold mb-1">Buat Penyesuaian Stok</h2>
+            <h2 class="h6 fw-semibold mb-1">Buat Penyesuaian Stok</h2>
             <p class="small text-secondary mb-3">
                 Gunakan form ini hanya untuk hasil stok opname fisik atau koreksi resmi yang tercatat audit.
             </p>
@@ -36,7 +36,7 @@
                 <div class="mb-3">
                     <label for="adjProduct" class="gk-label">Barang <span class="text-danger">*</span></label>
                     <select id="adjProduct" name="product_id" class="form-select gk-select <?= gk_invalid_class('product_id') ?>" required>
-                        <option value="">Pilih Barang...</option>
+                        <option value="">Pilih Barang</option>
                         <?php foreach ($products as $p): ?>
                             <option
                                 value="<?= (int) $p['id'] ?>"
@@ -125,7 +125,7 @@
                             type="text"
                             name="search"
                             class="form-control gk-input"
-                            placeholder="Cari no. adjustment, barang, alasan..."
+                            placeholder="Cari no. adjustment, barang, alasan"
                             value="<?= esc($search ?? '') ?>"
                             aria-label="Cari riwayat penyesuaian stok"
                         >

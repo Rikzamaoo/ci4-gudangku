@@ -21,7 +21,7 @@
     <div class="gk-kpi-icon mx-auto mb-3" style="width: 56px; height: 56px; background: var(--gk-danger-bg); color: var(--gk-danger); font-size: 1.5rem; border-radius: 16px;">
         <i class="bi bi-shield-exclamation"></i>
     </div>
-    <h1 class="h2 fw-bold mb-2 tabular-nums">403 — Akses Ditolak</h1>
+    <h1 class="h2 fw-semibold mb-2 tabular-nums">403 — Akses Ditolak</h1>
     <p class="small text-secondary mb-4">
         Anda tidak memiliki izin untuk membuka halaman ini. Hubungi Administrator jika akses diperlukan.
     </p>

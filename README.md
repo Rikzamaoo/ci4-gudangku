@@ -259,7 +259,12 @@ Seluruh import CSV khusus **Admin**, maksimal **2 MB** & **500 baris data**, men
 ci4-gudangku/
 ├── app/
 │   ├── Commands/
-│   │   └── StockLowCommand.php      # Custom CLI: php spark stock:low
+│   │   ├── BaseGudangkuCommand.php  # Base helper parsing opsi CLI
+│   │   ├── StockLowCommand.php      # Custom CLI: php spark stock:low
+│   │   ├── StockSummaryCommand.php  # Custom CLI: php spark stock:summary
+│   │   ├── StockAuditCommand.php    # Custom CLI: php spark stock:audit
+│   │   ├── ReportExportCommand.php  # Custom CLI: php spark report:export
+│   │   └── UserResetPasswordCommand.php # Custom CLI: php spark user:reset-password
 │   ├── Config/                      # App, Cache (writable/cache), Filters, Routes
 │   ├── Controllers/
 │   │   ├── Auth.php                 # Login & logout
@@ -350,6 +355,20 @@ php spark migrate:status
 php spark stock:low
 php spark stock:low --status=low
 php spark stock:low --status=out
+
+# Tampilkan ringkasan stok, nilai persediaan, & aktivitas transaksi
+php spark stock:summary
+php spark stock:summary --days=7
+
+# Audit integritas stok (products.stock vs log stock_movements)
+php spark stock:audit
+
+# Export laporan ke PDF atau Excel langsung dari terminal
+php spark report:export --type=stock --format=pdf
+php spark report:export --type=stock_in --format=xlsx --from=2026-12-01 --to=2026-12-31
+
+# Reset password akun (misalnya recovery akun Admin/Petugas)
+php spark user:reset-password admin --password=PasswordBaru123
 ```
 
 ---

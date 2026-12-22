@@ -20,10 +20,7 @@
     <div class="col-6 col-md-3">
         <a href="<?= site_url('/stock?stock_status=normal') ?>" class="text-decoration-none d-block h-100">
             <div class="gk-card gk-card-interactive h-100">
-                <div class="d-flex justify-content-between align-items-center mb-1">
-                    <span class="small text-secondary fw-medium">Stok Normal</span>
-                    <span class="gk-pill gk-pill-success">Aman</span>
-                </div>
+                <div class="small text-secondary fw-medium mb-1">Stok Normal</div>
                 <div class="gk-kpi-value" style="font-size: 1.75rem; color: var(--gk-primary);"><?= number_format((int) $summary['normal'], 0, ',', '.') ?></div>
                 <div class="small text-muted mt-1">Di atas batas minimum</div>
             </div>
@@ -32,10 +29,7 @@
     <div class="col-6 col-md-3">
         <a href="<?= site_url('/stock?stock_status=low') ?>" class="text-decoration-none d-block h-100">
             <div class="gk-card gk-card-interactive h-100">
-                <div class="d-flex justify-content-between align-items-center mb-1">
-                    <span class="small text-secondary fw-medium">Low Stock</span>
-                    <span class="gk-pill gk-pill-warning">Menipis</span>
-                </div>
+                <div class="small text-secondary fw-medium mb-1">Low Stock</div>
                 <div class="gk-kpi-value" style="font-size: 1.75rem; color: var(--gk-warning-icon);"><?= number_format((int) $summary['low'], 0, ',', '.') ?></div>
                 <div class="small text-muted mt-1">Perlu segera restock</div>
             </div>
@@ -44,10 +38,7 @@
     <div class="col-6 col-md-3">
         <a href="<?= site_url('/stock?stock_status=out') ?>" class="text-decoration-none d-block h-100">
             <div class="gk-card gk-card-interactive h-100">
-                <div class="d-flex justify-content-between align-items-center mb-1">
-                    <span class="small text-secondary fw-medium">Out of Stock</span>
-                    <span class="gk-pill gk-pill-danger">Habis</span>
-                </div>
+                <div class="small text-secondary fw-medium mb-1">Out of Stock</div>
                 <div class="gk-kpi-value" style="font-size: 1.75rem; color: var(--gk-danger);"><?= number_format((int) $summary['out'], 0, ',', '.') ?></div>
                 <div class="small text-muted mt-1">Stok sama dengan nol</div>
             </div>
@@ -87,7 +78,7 @@
                     type="text"
                     name="search"
                     class="form-control gk-input"
-                    placeholder="Cari SKU atau nama barang..."
+                    placeholder="Cari SKU atau nama barang"
                     value="<?= esc($search ?? '') ?>"
                     aria-label="Cari SKU atau nama barang"
                 >

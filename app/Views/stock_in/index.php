@@ -16,7 +16,7 @@
                     type="text"
                     name="search"
                     class="form-control gk-input"
-                    placeholder="Cari no. transaksi, supplier, catatan..."
+                    placeholder="Cari no. transaksi, supplier, catatan"
                     value="<?= esc($search ?? '') ?>"
                     aria-label="Cari transaksi barang masuk"
                 >

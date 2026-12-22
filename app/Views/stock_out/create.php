@@ -96,7 +96,7 @@
         <div class="gk-card">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                 <div>
-                    <h2 class="h6 fw-bold mb-1">Daftar Barang Keluar</h2>
+                    <h2 class="h6 fw-semibold mb-1">Daftar Barang Keluar</h2>
                     <p class="small text-secondary mb-0">Sistem memvalidasi ketersediaan stok aktual dan menolak pengeluaran melebihi stok.</p>
                 </div>
                 <button type="button" class="gk-btn gk-btn-subtle gk-btn-sm" id="gkAddStockOutRow">
@@ -125,7 +125,7 @@
                             <tr class="gk-out-row">
                                 <td>
                                     <select name="product_id[]" class="form-select gk-select gk-out-product" required aria-label="Pilih barang">
-                                        <option value="">Pilih Barang...</option>
+                                        <option value="">Pilih Barang</option>
                                         <?php foreach ($products as $p): ?>
                                             <option
                                                 value="<?= (int) $p['id'] ?>"
@@ -139,7 +139,7 @@
                                     </select>
                                 </td>
                                 <td class="text-end tabular-nums text-nowrap">
-                                    <span class="fw-bold gk-available-stock">-</span>
+                                    <span class="fw-semibold gk-available-stock">-</span>
                                     <span class="text-muted small gk-out-unit"></span>
                                 </td>
                                 <td>

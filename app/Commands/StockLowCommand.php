@@ -3,11 +3,10 @@
 namespace App\Commands;
 
 use App\Libraries\InventoryConstants;
-use CodeIgniter\CLI\BaseCommand;
 use CodeIgniter\CLI\CLI;
 use Config\Database;
 
-class StockLowCommand extends BaseCommand
+class StockLowCommand extends BaseGudangkuCommand
 {
     protected $group       = 'Gudangku';
     protected $name        = 'stock:low';
@@ -19,16 +18,7 @@ class StockLowCommand extends BaseCommand
 
     public function run(array $params)
     {
-        $rawStatus = CLI::getOption('status');
-        if ($rawStatus === null) {
-            foreach ($_SERVER['argv'] ?? [] as $arg) {
-                if (is_string($arg) && str_starts_with($arg, '--status=')) {
-                    $rawStatus = substr($arg, 9);
-                    break;
-                }
-            }
-        }
-        $status = strtolower(trim((string) ($rawStatus ?? 'all')));
+        $status = strtolower((string) $this->readOption('status', 'all'));
         if (! in_array($status, ['all', 'low', 'out'], true)) {
             CLI::error('Opsi --status tidak valid. Gunakan: all, low, atau out.');
 

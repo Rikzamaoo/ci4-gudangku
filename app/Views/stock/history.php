@@ -34,7 +34,7 @@
                     type="text"
                     name="search"
                     class="form-control gk-input"
-                    placeholder="Cari SKU, barang, catatan..."
+                    placeholder="Cari SKU, barang, catatan"
                     value="<?= esc($search ?? '') ?>"
                     aria-label="Cari riwayat pergerakan stok"
                 >
@@ -148,7 +148,7 @@
                                     <?= esc($label) ?>
                                 </span>
                             </td>
-                            <td class="text-end tabular-nums fw-bold text-nowrap" style="color: <?= $isPlus ? 'var(--gk-success)' : 'var(--gk-danger)' ?>;">
+                            <td class="text-end tabular-nums fw-semibold text-nowrap" style="color: <?= $isPlus ? 'var(--gk-success)' : 'var(--gk-danger)' ?>;">
                                 <?= $isPlus ? '+' : '-' ?><?= number_format((int) $row['quantity'], 0, ',', '.') ?>
                                 <span class="fw-normal text-muted small"><?= esc($row['unit_code'] ?? '') ?></span>
                             </td>

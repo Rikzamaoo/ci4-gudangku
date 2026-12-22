@@ -15,7 +15,7 @@
                     type="text"
                     name="search"
                     class="form-control gk-input"
-                    placeholder="Cari SKU atau nama produk..."
+                    placeholder="Cari SKU atau nama produk"
                     value="<?= esc($search ?? '') ?>"
                     aria-label="Cari kode SKU atau nama produk"
                 >
@@ -120,7 +120,7 @@
                             </td>
                             <td>
                                 <div class="d-flex align-items-center gap-2 flex-wrap">
-                                    <span class="fw-bold tabular-nums" style="font-size: 1rem;">
+                                    <span class="fw-semibold tabular-nums" style="font-size: 1rem;">
                                         <?= number_format($stock, 0, ',', '.') ?>
                                     </span>
                                     <?php if ($unitLabel !== ''): ?>

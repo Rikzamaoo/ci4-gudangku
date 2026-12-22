@@ -20,7 +20,7 @@
                             <span class="gk-kpi-icon">
                                 <i class="bi bi-boxes"></i>
                             </span>
-                            <span class="gk-pill gk-pill-success-bright">
+                            <span class="font-mono-code small" style="color: rgba(255,255,255,0.84);">
                                 <?= number_format((int) $totalProduk, 0, ',', '.') ?> SKU
                             </span>
                         </div>
@@ -41,7 +41,7 @@
                             <span class="gk-kpi-icon">
                                 <i class="bi bi-box-seam"></i>
                             </span>
-                            <span class="gk-pill gk-pill-success">
+                            <span class="font-mono-code text-muted small">
                                 <?= (int) $totalKat ?> Kategori
                             </span>
                         </div>
@@ -62,9 +62,7 @@
                             <span class="gk-kpi-icon">
                                 <i class="bi bi-box-arrow-in-down"></i>
                             </span>
-                            <span class="gk-pill gk-pill-success">
-                                Penerimaan
-                            </span>
+                            <span class="text-muted small">Penerimaan</span>
                         </div>
                         <div class="gk-kpi-label">Barang Masuk</div>
                         <div class="d-flex align-items-baseline gap-2 flex-wrap">
@@ -83,9 +81,7 @@
                             <span class="gk-kpi-icon">
                                 <i class="bi bi-box-arrow-up"></i>
                             </span>
-                            <span class="gk-pill gk-pill-neutral">
-                                Pengeluaran
-                            </span>
+                            <span class="text-muted small">Pengeluaran</span>
                         </div>
                         <div class="gk-kpi-label">Barang Keluar</div>
                         <div class="d-flex align-items-baseline gap-2 flex-wrap">
@@ -97,11 +93,11 @@
             </div>
         </div>
 
-        <!-- Grouped Pill-Bar Chart Card -->
+        <!-- Grouped Bar Chart Card -->
         <div class="gk-card mt-3">
             <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
                 <div>
-                    <h2 class="h6 fw-bold mb-1">Pergerakan Transaksi</h2>
+                    <h2 class="h6 fw-semibold mb-1">Pergerakan Transaksi</h2>
                     <p class="small text-secondary mb-0">Perbandingan transaksi barang masuk dan keluar</p>
                 </div>
                 <select id="gkChartPeriod" class="gk-filter-select" aria-label="Pilih rentang grafik">
@@ -137,7 +133,7 @@
         <div class="gk-card">
             <div class="d-flex justify-content-between align-items-start mb-2">
                 <div>
-                    <h2 class="h6 fw-bold mb-1">Statistik Status Stok</h2>
+                    <h2 class="h6 fw-semibold mb-1">Statistik Status Stok</h2>
                     <p class="small text-secondary mb-0">Pantau ketersediaan SKU aktif</p>
                 </div>
                 <a href="<?= site_url('/stock') ?>" class="gk-btn gk-btn-subtle gk-btn-sm">Detail</a>
@@ -152,7 +148,7 @@
                     ></canvas>
                 </div>
                 <div class="flex-grow-1">
-                    <div class="gk-kpi-value" style="font-size: 1.85rem;">
+                    <div class="gk-kpi-value" style="font-size: 1.75rem;">
                         <?= number_format((int) $totalProduk, 0, ',', '.') ?>
                     </div>
                     <div class="small text-secondary mb-2">Total Produk</div>
@@ -167,8 +163,8 @@
                         <span class="small fw-medium">Stok Normal</span>
                     </div>
                     <div class="d-flex align-items-center gap-2">
-                        <span class="fw-bold small tabular-nums"><?= (int) $stockNormal ?></span>
-                        <span class="gk-pill gk-pill-success"><?= $pctNormal ?>%</span>
+                        <span class="fw-semibold small tabular-nums"><?= (int) $stockNormal ?></span>
+                        <span class="font-mono-code text-muted small"><?= $pctNormal ?>%</span>
                     </div>
                 </div>
 
@@ -178,8 +174,8 @@
                         <span class="small fw-medium">Low Stock</span>
                     </div>
                     <div class="d-flex align-items-center gap-2">
-                        <span class="fw-bold small tabular-nums"><?= (int) $stockLow ?></span>
-                        <span class="gk-pill gk-pill-warning"><?= $pctLow ?>%</span>
+                        <span class="fw-semibold small tabular-nums"><?= (int) $stockLow ?></span>
+                        <span class="font-mono-code text-muted small"><?= $pctLow ?>%</span>
                     </div>
                 </div>
 
@@ -189,8 +185,8 @@
                         <span class="small fw-medium">Out of Stock</span>
                     </div>
                     <div class="d-flex align-items-center gap-2">
-                        <span class="fw-bold small tabular-nums"><?= (int) $stockOut ?></span>
-                        <span class="gk-pill gk-pill-danger"><?= $pctOut ?>%</span>
+                        <span class="fw-semibold small tabular-nums"><?= (int) $stockOut ?></span>
+                        <span class="font-mono-code text-muted small"><?= $pctOut ?>%</span>
                     </div>
                 </div>
             </div>
@@ -200,7 +196,7 @@
         <div class="gk-card mt-3">
             <div class="d-flex justify-content-between align-items-start mb-3">
                 <div>
-                    <h2 class="h6 fw-bold mb-1">
+                    <h2 class="h6 fw-semibold mb-1">
                         <?= !empty($lowStockItems) ? 'Daftar Stok Minimum' : 'Distribusi Kategori' ?>
                     </h2>
                     <p class="small text-secondary mb-0">
@@ -237,7 +233,7 @@
                                 <span class="fw-medium"><?= esc($cat['name']) ?></span>
                                 <span class="text-secondary tabular-nums"><?= (int) $cat['product_count'] ?> SKU</span>
                             </div>
-                            <div class="progress" style="height: 6px; background: var(--gk-border-subtle); border-radius: 999px;">
+                            <div class="progress" style="height: 6px; background: var(--gk-border-subtle); border-radius: 4px;">
                                 <div
                                     class="progress-bar"
                                     role="progressbar"
@@ -245,7 +241,7 @@
                                     aria-valuenow="<?= $barPct ?>"
                                     aria-valuemin="0"
                                     aria-valuemax="100"
-                                    style="width: <?= $barPct ?>%; background: var(--gk-primary); border-radius: 999px;"
+                                    style="width: <?= $barPct ?>%; background: var(--gk-primary); border-radius: 4px;"
                                 ></div>
                             </div>
                         </div>
@@ -266,7 +262,7 @@
 <div class="gk-card mt-3">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
         <div>
-            <h2 class="h6 fw-bold mb-1">Aktivitas Pergerakan Stok Terbaru</h2>
+            <h2 class="h6 fw-semibold mb-1">Aktivitas Pergerakan Stok Terbaru</h2>
             <p class="small text-secondary mb-0">5 mutasi stok terakhir dari transaksi masuk, keluar, reversal, dan adjustment</p>
         </div>
         <a href="<?= site_url('/stock/history') ?>" class="gk-btn gk-btn-subtle gk-btn-sm">
@@ -305,7 +301,7 @@
                             <td>
                                 <span class="gk-pill <?= $isPlus ? 'gk-pill-success' : 'gk-pill-warning' ?>"><?= esc($label) ?></span>
                             </td>
-                            <td class="text-end tabular-nums fw-bold text-nowrap" style="color: <?= $isPlus ? 'var(--gk-success)' : 'var(--gk-danger)' ?>;">
+                            <td class="text-end tabular-nums fw-semibold text-nowrap" style="color: <?= $isPlus ? 'var(--gk-success)' : 'var(--gk-danger)' ?>;">
                                 <?= $isPlus ? '+' : '-' ?><?= number_format((int) $mv['quantity'], 0, ',', '.') ?>
                                 <span class="fw-normal text-muted small"><?= esc($mv['unit_code'] ?? '') ?></span>
                             </td>

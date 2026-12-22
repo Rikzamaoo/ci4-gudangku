@@ -16,7 +16,7 @@
                     type="text"
                     name="search"
                     class="form-control gk-input"
-                    placeholder="Cari nama, username, atau email..."
+                    placeholder="Cari nama, username, atau email"
                     value="<?= esc($search ?? '') ?>"
                     aria-label="Cari nama, username, atau email"
                 >

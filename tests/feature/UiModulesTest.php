@@ -30,6 +30,7 @@ final class UiModulesTest extends CIUnitTestCase
         $db->query('CREATE TABLE IF NOT EXISTS db_stock_movements (id INTEGER PRIMARY KEY AUTOINCREMENT, product_id INTEGER, movement_type VARCHAR(30), quantity INTEGER, balance_after INTEGER, reference_type VARCHAR(50), reference_id INTEGER, user_id INTEGER, notes VARCHAR(255), created_at DATETIME)');
         $db->query('CREATE TABLE IF NOT EXISTS db_reversals (id INTEGER PRIMARY KEY AUTOINCREMENT, original_type VARCHAR(30), original_id INTEGER, reason TEXT, user_id INTEGER, created_at DATETIME)');
         $db->query('CREATE TABLE IF NOT EXISTS db_stock_adjustments (id INTEGER PRIMARY KEY AUTOINCREMENT, adjustment_number VARCHAR(30), product_id INTEGER, adjustment_date DATE, system_stock INTEGER, actual_stock INTEGER, difference INTEGER, reason TEXT, user_id INTEGER, created_at DATETIME, updated_at DATETIME)');
+        $db->resetDataCache();
 
         foreach (['stock_adjustments', 'reversals', 'stock_movements', 'stock_out_items', 'stock_outs', 'stock_in_items', 'stock_ins', 'products', 'suppliers', 'units', 'categories', 'users', 'roles'] as $tbl) {
             $db->table($tbl)->truncate();

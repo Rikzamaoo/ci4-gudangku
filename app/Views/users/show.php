@@ -29,7 +29,7 @@
                     <?= esc(strtoupper(substr(trim((string) $user['name']), 0, 2))) ?>
                 </span>
                 <div>
-                    <h2 class="h5 fw-bold mb-1"><?= esc($user['name']) ?></h2>
+                    <h2 class="h5 fw-semibold mb-1"><?= esc($user['name']) ?></h2>
                     <div class="d-flex align-items-center gap-2 flex-wrap">
                         <span class="gk-code-pill">@<?= esc($user['username']) ?></span>
                         <span class="gk-pill <?= $isAdminRole ? 'gk-pill-primary' : 'gk-pill-neutral' ?>">
@@ -109,7 +109,7 @@
 
     <div class="col-12 col-lg-5">
         <div class="gk-card h-100">
-            <h2 class="h6 fw-bold mb-1">Reset Password Pengguna</h2>
+            <h2 class="h6 fw-semibold mb-1">Reset Password Pengguna</h2>
             <p class="small text-secondary mb-3">Tetapkan password baru secara langsung untuk akun ini.</p>
 
             <?= $this->include('layouts/partials/form_errors') ?>

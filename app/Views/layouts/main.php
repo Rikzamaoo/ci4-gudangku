@@ -138,14 +138,14 @@
             <div class="gk-topbar-actions flex-shrink-0">
                 <button
                     type="button"
-                    class="gk-btn gk-btn-subtle gk-btn-sm d-none d-md-inline-flex rounded-pill px-3"
+                    class="gk-btn gk-btn-subtle gk-btn-sm d-none d-md-inline-flex px-3"
                     data-bs-toggle="modal"
                     data-bs-target="#gkSearchModal"
                     aria-label="Pencarian cepat menu (Ctrl+K)"
                 >
-                    <i class="bi bi-search"></i>
+                    <i class="bi bi-search text-secondary"></i>
                     <span>Cari cepat</span>
-                    <kbd class="ms-1 px-1 rounded border bg-white text-secondary" style="font-size: 0.68rem;">Ctrl+K</kbd>
+                    <kbd class="ms-1 px-1 rounded border bg-white text-secondary font-mono-code" style="font-size: 0.6875rem;">Ctrl+K</kbd>
                 </button>
                 <button
                     type="button"
@@ -266,66 +266,66 @@
                         type="text"
                         id="gkQuickSearchInput"
                         class="form-control border-0 shadow-none"
-                        placeholder="Cari modul (contoh: produk, kategori, supplier)..."
+                        placeholder="Cari modul"
                         aria-label="Cari modul"
                     >
                     <button type="button" class="gk-btn gk-btn-outline gk-btn-sm py-1 px-2" style="min-height: 28px; font-size: 0.7rem;" data-bs-dismiss="modal" aria-label="Tutup pencarian">ESC</button>
                 </div>
                 <div id="gkQuickSearchList" class="d-flex flex-column gap-1">
                     <a href="<?= site_url('/dashboard') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
-                        <span class="d-flex align-items-center gap-2"><i class="bi bi-grid-1x2" style="color: var(--gk-primary);" aria-hidden="true"></i> Dashboard Inventaris</span>
+                        <span class="d-flex align-items-center gap-2"><i class="bi bi-grid-1x2 text-secondary" aria-hidden="true"></i> Dashboard Inventaris</span>
                         <span class="text-muted small">Ringkasan</span>
                     </a>
                     <a href="<?= site_url('/products') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
-                        <span class="d-flex align-items-center gap-2"><i class="bi bi-box-seam" style="color: var(--gk-primary);" aria-hidden="true"></i> Data Barang / Produk</span>
+                        <span class="d-flex align-items-center gap-2"><i class="bi bi-box-seam text-secondary" aria-hidden="true"></i> Data Barang / Produk</span>
                         <span class="text-muted small">Master Data</span>
                     </a>
                     <a href="<?= site_url('/categories') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
-                        <span class="d-flex align-items-center gap-2"><i class="bi bi-tags" style="color: var(--gk-primary);" aria-hidden="true"></i> Data Kategori</span>
+                        <span class="d-flex align-items-center gap-2"><i class="bi bi-tags text-secondary" aria-hidden="true"></i> Data Kategori</span>
                         <span class="text-muted small">Master Data</span>
                     </a>
                     <a href="<?= site_url('/units') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
-                        <span class="d-flex align-items-center gap-2"><i class="bi bi-rulers" style="color: var(--gk-primary);" aria-hidden="true"></i> Data Satuan</span>
+                        <span class="d-flex align-items-center gap-2"><i class="bi bi-rulers text-secondary" aria-hidden="true"></i> Data Satuan</span>
                         <span class="text-muted small">Master Data</span>
                     </a>
                     <a href="<?= site_url('/suppliers') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
-                        <span class="d-flex align-items-center gap-2"><i class="bi bi-truck" style="color: var(--gk-primary);" aria-hidden="true"></i> Data Supplier</span>
+                        <span class="d-flex align-items-center gap-2"><i class="bi bi-truck text-secondary" aria-hidden="true"></i> Data Supplier</span>
                         <span class="text-muted small">Master Data</span>
                     </a>
                     <a href="<?= site_url('/stock-in') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
-                        <span class="d-flex align-items-center gap-2"><i class="bi bi-box-arrow-in-down" style="color: var(--gk-primary);" aria-hidden="true"></i> Barang Masuk</span>
+                        <span class="d-flex align-items-center gap-2"><i class="bi bi-box-arrow-in-down text-secondary" aria-hidden="true"></i> Barang Masuk</span>
                         <span class="text-muted small">Transaksi</span>
                     </a>
                     <a href="<?= site_url('/stock-out') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
-                        <span class="d-flex align-items-center gap-2"><i class="bi bi-box-arrow-up" style="color: var(--gk-primary);" aria-hidden="true"></i> Barang Keluar</span>
+                        <span class="d-flex align-items-center gap-2"><i class="bi bi-box-arrow-up text-secondary" aria-hidden="true"></i> Barang Keluar</span>
                         <span class="text-muted small">Transaksi</span>
                     </a>
                     <a href="<?= site_url('/stock') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
-                        <span class="d-flex align-items-center gap-2"><i class="bi bi-activity" style="color: var(--gk-primary);" aria-hidden="true"></i> Monitoring Stok</span>
+                        <span class="d-flex align-items-center gap-2"><i class="bi bi-activity text-secondary" aria-hidden="true"></i> Monitoring Stok</span>
                         <span class="text-muted small">Monitoring</span>
                     </a>
                     <a href="<?= site_url('/stock/history') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
-                        <span class="d-flex align-items-center gap-2"><i class="bi bi-clock-history" style="color: var(--gk-primary);" aria-hidden="true"></i> Riwayat Pergerakan Stok</span>
+                        <span class="d-flex align-items-center gap-2"><i class="bi bi-clock-history text-secondary" aria-hidden="true"></i> Riwayat Pergerakan Stok</span>
                         <span class="text-muted small">Monitoring</span>
                     </a>
                     <?php if (function_exists('is_admin') && is_admin()): ?>
                         <a href="<?= site_url('/stock/adjustments') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
-                            <span class="d-flex align-items-center gap-2"><i class="bi bi-sliders" style="color: var(--gk-primary);" aria-hidden="true"></i> Penyesuaian Stok</span>
+                            <span class="d-flex align-items-center gap-2"><i class="bi bi-sliders text-secondary" aria-hidden="true"></i> Penyesuaian Stok</span>
                             <span class="text-muted small">Monitoring</span>
                         </a>
                     <?php endif; ?>
                     <a href="<?= site_url('/reports') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
-                        <span class="d-flex align-items-center gap-2"><i class="bi bi-file-earmark-bar-graph" style="color: var(--gk-primary);" aria-hidden="true"></i> Laporan Inventaris</span>
+                        <span class="d-flex align-items-center gap-2"><i class="bi bi-file-earmark-bar-graph text-secondary" aria-hidden="true"></i> Laporan Inventaris</span>
                         <span class="text-muted small">Laporan</span>
                     </a>
                     <?php if (function_exists('is_admin') && is_admin()): ?>
                         <a href="<?= site_url('/users') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
-                            <span class="d-flex align-items-center gap-2"><i class="bi bi-people" style="color: var(--gk-primary);" aria-hidden="true"></i> Manajemen User</span>
+                            <span class="d-flex align-items-center gap-2"><i class="bi bi-people text-secondary" aria-hidden="true"></i> Manajemen User</span>
                             <span class="text-muted small">Sistem</span>
                         </a>
                     <?php endif; ?>
                     <a href="<?= site_url('/profile') ?>" data-search-item class="gk-stat-row text-decoration-none text-dark">
-                        <span class="d-flex align-items-center gap-2"><i class="bi bi-person-circle" style="color: var(--gk-primary);" aria-hidden="true"></i> Profil Saya</span>
+                        <span class="d-flex align-items-center gap-2"><i class="bi bi-person-circle text-secondary" aria-hidden="true"></i> Profil Saya</span>
                         <span class="text-muted small">Akun</span>
                     </a>
                 </div>
@@ -347,7 +347,7 @@
                         <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
                     </span>
                     <div>
-                        <h2 class="h6 fw-bold mb-1" id="gkConfirmTitle">Konfirmasi Hapus</h2>
+                        <h2 class="h6 fw-semibold mb-1" id="gkConfirmTitle">Konfirmasi Hapus</h2>
                         <p class="small text-secondary mb-0" id="gkConfirmMessage">
                             Apakah Anda yakin ingin menghapus data ini?
                         </p>

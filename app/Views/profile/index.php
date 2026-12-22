@@ -7,7 +7,7 @@
             <?= esc(strtoupper(substr(trim((string) $user['name']), 0, 2))) ?>
         </span>
         <div>
-            <h2 class="h5 fw-bold mb-1"><?= esc($user['name']) ?></h2>
+            <h2 class="h5 fw-semibold mb-1"><?= esc($user['name']) ?></h2>
             <div class="d-flex align-items-center gap-2 flex-wrap">
                 <span class="gk-code-pill">@<?= esc($user['username']) ?></span>
                 <span class="gk-pill gk-pill-primary">
