@@ -92,9 +92,7 @@ class StockIn extends BaseController
 
     public function create()
     {
-        $sessionToken = (string) session()->get('stock_in_token');
-        $formToken    = (string) $this->request->getPost('submission_token');
-        if (($sessionToken !== '' || $formToken !== '') && ($sessionToken === '' || $formToken === '' || ! hash_equals($sessionToken, $formToken))) {
+        if (! $this->verifySubmissionToken('stock_in_token')) {
             return redirect()->to('/stock-in')->with('error', 'Transaksi ini sudah pernah diproses atau sesi formulir kedaluwarsa.');
         }
 

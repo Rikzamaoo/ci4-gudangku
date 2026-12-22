@@ -87,9 +87,7 @@ class StockOut extends BaseController
 
     public function create()
     {
-        $sessionToken = (string) session()->get('stock_out_token');
-        $formToken    = (string) $this->request->getPost('submission_token');
-        if (($sessionToken !== '' || $formToken !== '') && ($sessionToken === '' || $formToken === '' || ! hash_equals($sessionToken, $formToken))) {
+        if (! $this->verifySubmissionToken('stock_out_token')) {
             return redirect()->to('/stock-out')->with('error', 'Transaksi ini sudah pernah diproses atau sesi formulir kedaluwarsa.');
         }
 
