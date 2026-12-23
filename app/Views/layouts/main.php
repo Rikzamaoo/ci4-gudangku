@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= esc($title ?? 'Gudangku') ?> — Gudangku WMS</title>
+    <link rel="icon" type="image/svg+xml" href="<?= base_url('assets/img/gudangku-logo.svg') ?>?v=2">
+    <link rel="icon" type="image/png" sizes="32x32" href="<?= base_url('assets/img/gudangku-favicon-32.png') ?>?v=2">
+    <link rel="shortcut icon" href="<?= base_url('favicon.ico') ?>?v=2">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,7 +29,7 @@
     <!-- Sidebar -->
     <aside class="gk-sidebar" id="gkSidebar" aria-label="Navigasi utama">
         <a href="<?= site_url('/dashboard') ?>" class="gk-sidebar-brand">
-            <span class="gk-brand-mark"><i class="bi bi-box-seam-fill"></i></span>
+            <img src="<?= base_url('assets/img/gudangku-logo.svg') ?>" alt="" class="gk-brand-mark" width="32" height="32" aria-hidden="true">
             <span class="gk-brand-text">Gudangku</span>
         </a>
 
@@ -79,32 +82,6 @@
                 </a>
             <?php endif; ?>
         </nav>
-
-        <!-- Obsidian Quick Action / Role Card -->
-        <div class="gk-sidebar-obsidian">
-            <div class="gk-obsidian-card">
-                <div class="d-flex align-items-center justify-content-between mb-2">
-                    <div class="gk-obsidian-icon mb-0">
-                        <i class="bi bi-shield-check"></i>
-                    </div>
-                    <span class="gk-pill" style="background: rgba(255,255,255,0.12); color: #fff;">
-                        <?= esc(ucfirst((string) (session()->get('role') ?? 'User'))) ?>
-                    </span>
-                </div>
-                <div class="gk-obsidian-title mt-2">Aksi Cepat Gudang</div>
-                <div class="gk-obsidian-desc">Catat pergerakan barang masuk &amp; keluar secara langsung.</div>
-                <div class="d-flex gap-2">
-                    <a href="<?= site_url('/stock-in/new') ?>" class="gk-btn gk-btn-primary gk-btn-sm flex-fill px-2">
-                        <i class="bi bi-box-arrow-in-down"></i>
-                        <span>Masuk</span>
-                    </a>
-                    <a href="<?= site_url('/stock-out/new') ?>" class="gk-btn gk-btn-sm flex-fill px-2" style="background: rgba(255,255,255,0.12); color: #fff;">
-                        <i class="bi bi-box-arrow-up"></i>
-                        <span>Keluar</span>
-                    </a>
-                </div>
-            </div>
-        </div>
     </aside>
 
     <!-- Main Workspace -->
