@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= esc($report['title']) ?> — Cetak | Gudangku WMS</title>
+    <link rel="icon" type="image/svg+xml" href="<?= base_url('assets/img/gudangku-logo.svg') ?>?v=2">
+    <link rel="icon" type="image/png" sizes="32x32" href="<?= base_url('assets/img/gudangku-favicon-32.png') ?>?v=2">
+    <link rel="shortcut icon" href="<?= base_url('favicon.ico') ?>?v=2">
     <style>
         body {
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -73,9 +76,12 @@
     </div>
 
     <div class="header">
-        <div>
-            <h1>Gudangku WMS — <?= esc($report['title']) ?></h1>
-            <div class="meta">Periode: <?= esc($periodLabel) ?></div>
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <img src="<?= base_url('assets/img/gudangku-logo.svg') ?>" alt="Logo Gudangku" width="32" height="32" style="border-radius: 8px;">
+            <div>
+                <h1>Gudangku WMS — <?= esc($report['title']) ?></h1>
+                <div class="meta">Periode: <?= esc($periodLabel) ?></div>
+            </div>
         </div>
         <div class="meta" style="text-align: right;">
             <div>Dicetak oleh: <?= esc($generatedBy) ?></div>

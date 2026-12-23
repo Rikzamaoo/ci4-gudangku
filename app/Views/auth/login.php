@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Masuk — Gudangku WMS</title>
+    <link rel="icon" type="image/svg+xml" href="<?= base_url('assets/img/gudangku-logo.svg') ?>?v=2">
+    <link rel="icon" type="image/png" sizes="32x32" href="<?= base_url('assets/img/gudangku-favicon-32.png') ?>?v=2">
+    <link rel="shortcut icon" href="<?= base_url('favicon.ico') ?>?v=2">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,9 +22,7 @@
 
 <div class="w-100 gk-standalone-page" style="max-width: 420px;">
     <div class="text-center mb-4">
-        <div class="d-inline-flex align-items-center justify-content-center gk-brand-mark mb-3" style="width: 44px; height: 44px; border-radius: 12px; font-size: 1.25rem;">
-            <i class="bi bi-box-seam-fill"></i>
-        </div>
+        <img src="<?= base_url('assets/img/gudangku-logo.svg') ?>" alt="Logo Gudangku" class="mb-3" width="44" height="44" style="border-radius: 12px;">
         <h1 class="h4 fw-semibold mb-1" style="letter-spacing: -0.015em;">Masuk ke Gudangku</h1>
         <p class="small text-secondary mb-0">Sistem Manajemen Inventaris &amp; Stok Gudang</p>
     </div>

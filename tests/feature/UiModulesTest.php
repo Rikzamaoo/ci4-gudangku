@@ -70,6 +70,9 @@ final class UiModulesTest extends CIUnitTestCase
         $result = $this->get('/login');
         $result->assertOK();
         $result->assertSee('Masuk ke Gudangku');
+        $result->assertSee('gudangku-logo.svg');
+        $result->assertSee('gudangku-favicon-32.png');
+        $result->assertSee('favicon.ico');
         $result->assertSee('gudangku-tokens.css');
         $result->assertSee('gudangku-app.css');
         $result->assertSee('gk-btn gk-btn-primary');

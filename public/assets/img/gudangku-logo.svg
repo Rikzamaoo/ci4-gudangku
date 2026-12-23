@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none" role="img" aria-label="Logo Gudangku">
+  <rect width="36" height="36" rx="8" fill="#3B4DF0"/>
+  <path d="M18 8.5L26.5 13.25L18 18L9.5 13.25L18 8.5Z" fill="#FFFFFF" fill-opacity="0.22"/>
+  <path d="M18 8.5L26.5 13.25V22.75L18 27.5L9.5 22.75V13.25L18 8.5Z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M9.5 13.25L18 18L26.5 13.25" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M18 18V27.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+  <path d="M13.75 10.875L22.25 15.625" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round"/>
+</svg>
